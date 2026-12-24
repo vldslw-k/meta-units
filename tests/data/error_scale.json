@@ -1,0 +1,18 @@
+{
+    "quantities": [
+        {
+            "enum": "Length",
+            "dimension": {
+                "m": 1
+            }
+        }
+    ],
+    "units": [
+        {
+            "enum": "m",
+            "quantity": "Length",
+            "symbol": "m",
+            "scale": 0
+        }
+    ]
+}

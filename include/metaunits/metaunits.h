@@ -1,0 +1,88 @@
+/*
+ * MetaUnits C11 API.
+ *
+ * Ownership: every returned pointer is borrowed from static read-only storage. It stays valid
+ * until the library is unloaded and must not be freed. All functions are thread-safe.
+ *
+ * Errors: an unknown identifier yields NULL, an empty span, 0 or NaN, depending on the result type.
+ * Conversion between different quantities yields NaN.
+ *
+ * Identifiers are local to one build configuration; persist the textual enum names instead.
+ */
+#ifndef METAUNITS_METAUNITS_H
+#define METAUNITS_METAUNITS_H
+
+#include <metaunits/types.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+#define MU_STATIC_ASSERT(condition) static_assert(condition, #condition)
+extern "C" {
+#else
+#define MU_STATIC_ASSERT(condition) _Static_assert(condition, #condition)
+#endif
+
+typedef uint32_t mu_unit_type;
+typedef uint32_t mu_quantity_type;
+
+/* SI base exponents. */
+typedef struct mu_dimension_named {
+  int8_t m, kg, s, A, K, mol, cd;
+} mu_dimension_named;
+
+typedef union mu_dimension {
+  int8_t exponents[7];
+  mu_dimension_named named;
+} mu_dimension;
+
+MU_STATIC_ASSERT(sizeof(mu_dimension) == 7);
+MU_STATIC_ASSERT(sizeof(mu_dimension_named) == 7);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, m) == 0);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, kg) == 1);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, s) == 2);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, A) == 3);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, K) == 4);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, mol) == 5);
+MU_STATIC_ASSERT(offsetof(mu_dimension_named, cd) == 6);
+
+typedef struct mu_unit {
+  mu_unit_type type;
+  mu_quantity_type quantity;
+  double scale; /* si = value * scale + offset */
+  double offset;
+  const char* symbol; /* UTF-8, null-terminated, static lifetime */
+} mu_unit;
+
+typedef struct mu_unit_span {
+  const mu_unit* data; /* NULL when size is 0 */
+  size_t size;
+} mu_unit_span;
+
+typedef struct mu_quantity {
+  mu_quantity_type type;
+  mu_dimension dimension;
+  mu_unit_span units;
+} mu_quantity;
+
+typedef struct mu_quantity_span {
+  const mu_quantity* data;
+  size_t size;
+} mu_quantity_span;
+
+const mu_unit* mu_get_unit(mu_unit_type type);
+const mu_quantity* mu_get_quantity(mu_quantity_type type);
+mu_unit_span mu_get_units(void);
+mu_quantity_span mu_get_quantities(void);
+mu_unit_span mu_get_compatible_units(mu_quantity_type quantity);
+/* Returns 1 only for two known units of the same quantity. */
+int32_t mu_is_compatible(mu_unit_type from, mu_unit_type to);
+double mu_convert(mu_unit_type from, mu_unit_type to, double value);
+
+#ifdef __cplusplus
+}
+#endif
+
+#undef MU_STATIC_ASSERT
+
+#endif

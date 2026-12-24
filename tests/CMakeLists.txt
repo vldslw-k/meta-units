@@ -1,0 +1,82 @@
+if(MSVC)
+  add_compile_options(/utf-8)
+endif()
+
+set(data "${CMAKE_CURRENT_SOURCE_DIR}/data")
+
+metaunits_generate(TARGET mu_example NO_DEFAULT_DEFINITIONS GENERATE_CSHARP
+  DEFINITIONS "${data}/example_base.json")
+metaunits_generate(TARGET mu_extended NO_DEFAULT_DEFINITIONS
+  DEFINITIONS "${data}/example_base.json" "${data}/example_mmh2o.json")
+metaunits_generate(TARGET mu_reversed NO_DEFAULT_DEFINITIONS
+  DEFINITIONS "${data}/example_mmh2o.json" "${data}/example_base.json")
+metaunits_generate(TARGET mu_pressure NO_DEFAULT_DEFINITIONS
+  DEFINITIONS "${data}/pressure_only.json")
+metaunits_generate(TARGET mu_escaping NO_DEFAULT_DEFINITIONS
+  DEFINITIONS "${data}/escaping.json")
+metaunits_generate(TARGET mu_user DEFINITIONS "${data}/legacy_extra.json")
+
+function(metaunits_add_test name source library)
+  add_executable(${name} ${source})
+  target_link_libraries(${name} PRIVATE ${library})
+  add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+metaunits_add_test(c_api c_api.c MetaUnits::C)
+metaunits_add_test(cpp_api cpp_api.cpp MetaUnits::Cpp)
+metaunits_add_test(enum_c enum.c mu_example)
+metaunits_add_test(enum_cpp enum.cpp mu_example_cpp)
+metaunits_add_test(extension extension.c mu_extended)
+metaunits_add_test(extension_reversed extension.c mu_reversed)
+target_compile_definitions(extension_reversed PRIVATE MU_TEST_REVERSED)
+metaunits_add_test(pressure_only pressure_only.c mu_pressure)
+metaunits_add_test(escaping escaping.c mu_escaping)
+
+add_test(NAME enum_csharp COMMAND "${CMAKE_COMMAND}"
+  "-DCSHARP=${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/mu_example/csharp/MetaUnits.Enums.g.cs"
+  -P "${CMAKE_CURRENT_SOURCE_DIR}/check_csharp.cmake")
+
+function(metaunits_add_error_test name expected definitions)
+  add_test(NAME config_error_${name} COMMAND "${CMAKE_COMMAND}"
+    "-DDEFINITIONS=${definitions}"
+    "-DOUTPUT_DIR=${CMAKE_CURRENT_BINARY_DIR}/config_errors/${name}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/generate.cmake")
+  # CMake wraps long error messages at spaces.
+  string(REPLACE " " "[ \r\n]+" expected "${expected}")
+  set_tests_properties(config_error_${name} PROPERTIES PASS_REGULAR_EXPRESSION "${expected}")
+endfunction()
+
+metaunits_add_error_test(duplicate "duplicate unit enum"
+  "${data}/example_base.json|${data}/error_duplicate.json")
+metaunits_add_error_test(unknown_quantity "unknown quantity 'Missing'" "${data}/error_unknown_quantity.json")
+metaunits_add_error_test(unknown_axis "unknown dimension axis 'g'" "${data}/error_unknown_axis.json")
+metaunits_add_error_test(fractional_exponent "must be an integer" "${data}/error_fractional.json")
+metaunits_add_error_test(zero_scale "scale must be positive" "${data}/error_scale.json")
+
+add_test(NAME rebuild COMMAND "${CMAKE_COMMAND}"
+  "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+  "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/rebuild_work"
+  "-DGENERATOR=${CMAKE_GENERATOR}"
+  "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+  "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+  "-DC_COMPILER=${CMAKE_C_COMPILER}"
+  "-DCONFIG=$<CONFIG>"
+  "-DEXE_SUFFIX=${CMAKE_EXECUTABLE_SUFFIX}"
+  -P "${CMAKE_CURRENT_SOURCE_DIR}/check_rebuild.cmake")
+
+find_package(GTest QUIET)
+if(GTest_FOUND)
+  include(GoogleTest)
+  function(metaunits_add_gtest name source library)
+    add_executable(${name} ${source})
+    target_link_libraries(${name} PRIVATE ${library} GTest::gtest_main)
+    gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST)
+  endfunction()
+
+  metaunits_add_gtest(UnitConverterTest UnitConverterTest.cpp MetaUnits::Cpp)
+  metaunits_add_gtest(UnitsCompatibilityTest UnitsCompatibilityTest.cpp MetaUnits::Cpp)
+  metaunits_add_gtest(UserUnitsTest UserUnitsTest.cpp mu_user_cpp)
+else()
+  message(WARNING "MetaUnits: GoogleTest not found, ported GoogleTest scenarios are skipped")
+endif()

@@ -1,0 +1,17 @@
+{
+    "quantities": [
+        {
+            "enum": "Mass",
+            "dimension": {
+                "g": 1
+            }
+        }
+    ],
+    "units": [
+        {
+            "enum": "kg",
+            "quantity": "Mass",
+            "symbol": "kg"
+        }
+    ]
+}

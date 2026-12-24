@@ -1,0 +1,369 @@
+{
+    "quantities": [
+        {
+            "enum": "Length",
+            "dimension": {
+                "m": 1
+            }
+        },
+        {
+            "enum": "Mass",
+            "dimension": {
+                "kg": 1
+            }
+        },
+        {
+            "enum": "Energy",
+            "dimension": {
+                "m": 2,
+                "kg": 1,
+                "s": -2
+            }
+        },
+        {
+            "enum": "Power",
+            "dimension": {
+                "m": 2,
+                "kg": 1,
+                "s": -3
+            }
+        },
+        {
+            "enum": "Pressure",
+            "dimension": {
+                "m": -1,
+                "kg": 1,
+                "s": -2
+            }
+        },
+        {
+            "enum": "Temperature",
+            "dimension": {
+                "K": 1
+            }
+        },
+        {
+            "enum": "TemperatureDifference",
+            "dimension": {
+                "K": 1
+            }
+        },
+        {
+            "enum": "Density",
+            "dimension": {
+                "m": -3,
+                "kg": 1
+            }
+        },
+        {
+            "enum": "MassFlowRate",
+            "dimension": {
+                "kg": 1,
+                "s": -1
+            }
+        },
+        {
+            "enum": "VolumeFlowRate",
+            "dimension": {
+                "m": 3,
+                "s": -1
+            }
+        },
+        {
+            "enum": "SpecificEnthalpy",
+            "dimension": {
+                "m": 2,
+                "s": -2
+            }
+        },
+        {
+            "enum": "GenericFraction",
+            "dimension": {}
+        },
+        {
+            "enum": "MassFraction",
+            "dimension": {}
+        },
+        {
+            "enum": "Angle",
+            "dimension": {}
+        },
+        {
+            "enum": "Dimensionless",
+            "dimension": {}
+        },
+        {
+            "enum": "UserDefined",
+            "dimension": {}
+        }
+    ],
+    "units": [
+        {
+            "enum": "m",
+            "quantity": "Length",
+            "symbol": "m"
+        },
+        {
+            "enum": "km",
+            "quantity": "Length",
+            "symbol": "km",
+            "scale": 1000
+        },
+        {
+            "enum": "kg",
+            "quantity": "Mass",
+            "symbol": "kg"
+        },
+        {
+            "enum": "g",
+            "quantity": "Mass",
+            "symbol": "g",
+            "scale": 0.001
+        },
+        {
+            "enum": "J",
+            "quantity": "Energy",
+            "symbol": "J"
+        },
+        {
+            "enum": "kJ",
+            "quantity": "Energy",
+            "symbol": "kJ",
+            "scale": 1000
+        },
+        {
+            "enum": "Cal",
+            "quantity": "Energy",
+            "symbol": "Cal",
+            "scale": 4.184
+        },
+        {
+            "enum": "kCal",
+            "quantity": "Energy",
+            "symbol": "kCal",
+            "scale": 4184
+        },
+        {
+            "enum": "Wh",
+            "quantity": "Energy",
+            "symbol": "W·h",
+            "scale": 3600
+        },
+        {
+            "enum": "kWh",
+            "quantity": "Energy",
+            "symbol": "kW·h",
+            "scale": 3600000
+        },
+        {
+            "enum": "BTU",
+            "quantity": "Energy",
+            "symbol": "BTU",
+            "scale": 1055.05585262
+        },
+        {
+            "enum": "W",
+            "quantity": "Power",
+            "symbol": "W"
+        },
+        {
+            "enum": "kW",
+            "quantity": "Power",
+            "symbol": "kW",
+            "scale": 1000
+        },
+        {
+            "enum": "kJ_per_h",
+            "quantity": "Power",
+            "symbol": "kJ/h",
+            "scale": 0.2777777777777778
+        },
+        {
+            "enum": "BTU_per_h",
+            "quantity": "Power",
+            "symbol": "BTU/h",
+            "scale": 0.29307107017222222
+        },
+        {
+            "enum": "BTU_per_s",
+            "quantity": "Power",
+            "symbol": "BTU/s",
+            "scale": 1055.05585262
+        },
+        {
+            "enum": "Pa",
+            "quantity": "Pressure",
+            "symbol": "Pa"
+        },
+        {
+            "enum": "kPa",
+            "quantity": "Pressure",
+            "symbol": "kPa",
+            "scale": 1000
+        },
+        {
+            "enum": "hPa",
+            "quantity": "Pressure",
+            "symbol": "hPa",
+            "scale": 100
+        },
+        {
+            "enum": "bar",
+            "quantity": "Pressure",
+            "symbol": "bar",
+            "scale": 100000
+        },
+        {
+            "enum": "atm",
+            "quantity": "Pressure",
+            "symbol": "atm",
+            "scale": 101325
+        },
+        {
+            "enum": "psi",
+            "quantity": "Pressure",
+            "symbol": "psi",
+            "scale": 6894.757293168361
+        },
+        {
+            "enum": "K",
+            "quantity": "Temperature",
+            "symbol": "K"
+        },
+        {
+            "enum": "C",
+            "quantity": "Temperature",
+            "symbol": "°C",
+            "offset": 273.15
+        },
+        {
+            "enum": "F",
+            "quantity": "Temperature",
+            "symbol": "°F",
+            "scale": 0.5555555555555556,
+            "offset": 255.3722222222222
+        },
+        {
+            "enum": "delta_K",
+            "quantity": "TemperatureDifference",
+            "symbol": "K"
+        },
+        {
+            "enum": "delta_C",
+            "quantity": "TemperatureDifference",
+            "symbol": "°C"
+        },
+        {
+            "enum": "delta_F",
+            "quantity": "TemperatureDifference",
+            "symbol": "°F",
+            "scale": 0.5555555555555556
+        },
+        {
+            "enum": "kg_per_m3",
+            "quantity": "Density",
+            "symbol": "kg/m3"
+        },
+        {
+            "enum": "g_per_m3",
+            "quantity": "Density",
+            "symbol": "g/m3",
+            "scale": 0.001
+        },
+        {
+            "enum": "percent",
+            "quantity": "GenericFraction",
+            "symbol": "%",
+            "scale": 0.01
+        },
+        {
+            "enum": "fraction",
+            "quantity": "GenericFraction",
+            "symbol": "fraction"
+        },
+        {
+            "enum": "g_per_kg",
+            "quantity": "MassFraction",
+            "symbol": "g/kg",
+            "scale": 0.001
+        },
+        {
+            "enum": "kg_per_s",
+            "quantity": "MassFlowRate",
+            "symbol": "kg/s"
+        },
+        {
+            "enum": "kg_per_h",
+            "quantity": "MassFlowRate",
+            "symbol": "kg/h",
+            "scale": 0.0002777777777777778
+        },
+        {
+            "enum": "g_per_s",
+            "quantity": "MassFlowRate",
+            "symbol": "g/s",
+            "scale": 0.001
+        },
+        {
+            "enum": "g_per_h",
+            "quantity": "MassFlowRate",
+            "symbol": "g/h",
+            "scale": 2.7777777777777776e-7
+        },
+        {
+            "enum": "m3_per_s",
+            "quantity": "VolumeFlowRate",
+            "symbol": "m3/s"
+        },
+        {
+            "enum": "m3_per_h",
+            "quantity": "VolumeFlowRate",
+            "symbol": "m3/h",
+            "scale": 0.0002777777777777778
+        },
+        {
+            "enum": "kJ_per_g",
+            "quantity": "SpecificEnthalpy",
+            "symbol": "kJ/g",
+            "scale": 1000000
+        },
+        {
+            "enum": "kJ_per_kg",
+            "quantity": "SpecificEnthalpy",
+            "symbol": "kJ/kg",
+            "scale": 1000
+        },
+        {
+            "enum": "J_per_kg",
+            "quantity": "SpecificEnthalpy",
+            "symbol": "J/kg"
+        },
+        {
+            "enum": "J_per_g",
+            "quantity": "SpecificEnthalpy",
+            "symbol": "J/g",
+            "scale": 1000
+        },
+        {
+            "enum": "degree",
+            "quantity": "Angle",
+            "symbol": "°",
+            "scale": 0.017453292519943295
+        },
+        {
+            "enum": "rad",
+            "quantity": "Angle",
+            "symbol": "rad"
+        },
+        {
+            "enum": "angle_coef",
+            "quantity": "Angle",
+            "symbol": "-"
+        },
+        {
+            "enum": "dimensionless",
+            "quantity": "Dimensionless",
+            "symbol": "-"
+        }
+    ]
+}

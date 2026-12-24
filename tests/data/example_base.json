@@ -1,0 +1,63 @@
+{
+    "quantities": [
+        {
+            "enum": "Pressure",
+            "dimension": {
+                "kg": 1,
+                "m": -1,
+                "s": -2
+            }
+        },
+        {
+            "enum": "Temperature",
+            "dimension": {
+                "K": 1
+            }
+        },
+        {
+            "enum": "TemperatureDifference",
+            "dimension": {
+                "K": 1
+            }
+        },
+        {
+            "enum": "GenericFraction",
+            "dimension": {}
+        }
+    ],
+    "units": [
+        {
+            "enum": "Pa",
+            "quantity": "Pressure",
+            "symbol": "Pa"
+        },
+        {
+            "enum": "C",
+            "quantity": "Temperature",
+            "symbol": "°C",
+            "offset": 273.15
+        },
+        {
+            "enum": "kPa",
+            "quantity": "Pressure",
+            "symbol": "kPa",
+            "scale": 1000
+        },
+        {
+            "enum": "K",
+            "quantity": "Temperature",
+            "symbol": "K"
+        },
+        {
+            "enum": "delta_C",
+            "quantity": "TemperatureDifference",
+            "symbol": "°C"
+        },
+        {
+            "enum": "percent",
+            "quantity": "GenericFraction",
+            "symbol": "%",
+            "scale": 0.01
+        }
+    ]
+}

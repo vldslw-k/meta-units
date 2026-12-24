@@ -1,0 +1,65 @@
+{
+    "quantities": [
+        {
+            "enum": "Velocity",
+            "dimension": {
+                "m": 1,
+                "s": -1
+            }
+        },
+        {
+            "enum": "Acceleration",
+            "dimension": {
+                "m": 1,
+                "s": -2
+            }
+        }
+    ],
+    "units": [
+        {
+            "enum": "slopeA",
+            "quantity": "Angle",
+            "symbol": "slopeA"
+        },
+        {
+            "enum": "slopeB",
+            "quantity": "Angle",
+            "symbol": "slopeB",
+            "scale": 1000
+        },
+        {
+            "enum": "cm_runtime",
+            "quantity": "Length",
+            "symbol": "cm_runtime",
+            "scale": 0.01
+        },
+        {
+            "enum": "km_user",
+            "quantity": "Length",
+            "symbol": "km",
+            "scale": 1000
+        },
+        {
+            "enum": "km_per_ms",
+            "quantity": "Velocity",
+            "symbol": "m/s",
+            "scale": 1000000
+        },
+        {
+            "enum": "m_per_s2",
+            "quantity": "Acceleration",
+            "symbol": "m/s2"
+        },
+        {
+            "enum": "kg_per_m3_user",
+            "quantity": "Density",
+            "symbol": "kg/m3"
+        },
+        {
+            "enum": "g_per_m3_user",
+            "quantity": "Density",
+            "symbol": "g/m3",
+            "scale": 0.001
+        }
+    ]
+}

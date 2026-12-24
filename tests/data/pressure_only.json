@@ -1,0 +1,25 @@
+{
+    "quantities": [
+        {
+            "enum": "Pressure",
+            "dimension": {
+                "kg": 1,
+                "m": -1,
+                "s": -2
+            }
+        }
+    ],
+    "units": [
+        {
+            "enum": "Pa",
+            "quantity": "Pressure",
+            "symbol": "Pa"
+        },
+        {
+            "enum": "kPa",
+            "quantity": "Pressure",
+            "symbol": "kPa",
+            "scale": 1000
+        }
+    ]
+}

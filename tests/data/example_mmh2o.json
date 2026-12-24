@@ -1,0 +1,10 @@
+{
+    "units": [
+        {
+            "enum": "mmH2O",
+            "quantity": "Pressure",
+            "symbol": "mmH₂O",
+            "scale": 9.80665
+        }
+    ]
+}

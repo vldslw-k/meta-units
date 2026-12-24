@@ -1,0 +1,17 @@
+{
+    "quantities": [
+        {
+            "enum": "Q",
+            "dimension": {}
+        }
+    ],
+    "units": [
+        {
+            "enum": "odd",
+            "quantity": "Q",
+            "symbol": "q\"b\\s;[x??=@VALUE@${value}\t\n\u0001|°",
+            "scale": 6894.757293168361,
+            "offset": -1.2345678901234567e-300
+        }
+    ]
+}
