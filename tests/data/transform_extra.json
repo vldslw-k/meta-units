@@ -1,0 +1,25 @@
+{
+    "units": [
+        {
+            "enum": "mm",
+            "quantity": "Length",
+            "symbol": "mm",
+            "scale": 0.001
+        },
+        {
+            "enum": "slope_percent",
+            "quantity": "Angle",
+            "symbol": "%",
+            "transform": "Atan",
+            "scale": 0.01
+        },
+        {
+            "enum": "dBm",
+            "quantity": "Power",
+            "symbol": "dBm",
+            "transform": "Exp10",
+            "scale": 0.1,
+            "offset": -3
+        }
+    ]
+}

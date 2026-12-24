@@ -33,8 +33,7 @@ int32_t mu_is_compatible(mu_unit_type from, mu_unit_type to) {
   return source && target && source->quantity == target->quantity;
 }
 
-#ifdef MU_HAS_ANGLE_COEF
-static double mu_slope_from_radians(double angle) {
+static double mu_tan_from_radians(double angle) {
   const double pi = 3.14159265358979323846;
   const double normalized = remainder(angle, pi);
   if (fabs(fabs(normalized) - pi / 2.0) <= 1e-12) {
@@ -42,25 +41,32 @@ static double mu_slope_from_radians(double angle) {
   }
   return tan(angle);
 }
-#endif
-
 static double mu_to_si(const mu_unit* unit, double value) {
-  const double si = value * unit->scale + unit->offset;
-#ifdef MU_HAS_ANGLE_COEF
-  if (unit->type == MU_UNIT_angle_coef) {
-    return atan(si);
+  switch (unit->transform) {
+    case MU_TRANSFORM_LINEAR:
+      return value * unit->scale;
+    case MU_TRANSFORM_AFFINE:
+      return value * unit->scale + unit->offset;
+    case MU_TRANSFORM_ATAN:
+      return atan(value * unit->scale);
+    case MU_TRANSFORM_EXP10:
+      return pow(10.0, value * unit->scale + unit->offset);
   }
-#endif
-  return si;
+  return (double)NAN;
 }
 
 static double mu_from_si(const mu_unit* unit, double si) {
-#ifdef MU_HAS_ANGLE_COEF
-  if (unit->type == MU_UNIT_angle_coef) {
-    si = mu_slope_from_radians(si);
+  switch (unit->transform) {
+    case MU_TRANSFORM_LINEAR:
+      return si / unit->scale;
+    case MU_TRANSFORM_AFFINE:
+      return (si - unit->offset) / unit->scale;
+    case MU_TRANSFORM_ATAN:
+      return mu_tan_from_radians(si) / unit->scale;
+    case MU_TRANSFORM_EXP10:
+      return (log10(si) - unit->offset) / unit->scale;
   }
-#endif
-  return (si - unit->offset) / unit->scale;
+  return (double)NAN;
 }
 
 double mu_convert(mu_unit_type from, mu_unit_type to, double value) {

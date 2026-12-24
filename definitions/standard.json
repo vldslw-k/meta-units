@@ -234,14 +234,16 @@
             "enum": "C",
             "quantity": "Temperature",
             "symbol": "°C",
-            "offset": 273.15
+            "offset": 273.15,
+            "transform": "Affine"
         },
         {
             "enum": "F",
             "quantity": "Temperature",
             "symbol": "°F",
             "scale": 0.5555555555555556,
-            "offset": 255.3722222222222
+            "offset": 255.3722222222222,
+            "transform": "Affine"
         },
         {
             "enum": "delta_K",
@@ -358,7 +360,8 @@
         {
             "enum": "angle_coef",
             "quantity": "Angle",
-            "symbol": "-"
+            "symbol": "-",
+            "transform": "Atan"
         },
         {
             "enum": "dimensionless",

@@ -52,7 +52,7 @@ TEST(UnitConverterTest, ConvertPressure) {
   EXPECT_DOUBLE_EQ(convert(UnitType::kPa, UnitType::Pa, 1.0), 1000.0);
   EXPECT_DOUBLE_EQ(convert(UnitType::hPa, UnitType::Pa, 1.0), 100.0);
   EXPECT_DOUBLE_EQ(convert(UnitType::bar, UnitType::Pa, 1.0), 1e5);
-  EXPECT_DOUBLE_EQ(convert(UnitType::psi, UnitType::Pa, 1.0), 6894.76);
+  EXPECT_DOUBLE_EQ(convert(UnitType::psi, UnitType::Pa, 1.0), 6894.757293168361);
 }
 
 TEST(UnitConverterTest, ConvertTemperature) {

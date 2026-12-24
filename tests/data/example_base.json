@@ -35,7 +35,8 @@
             "enum": "C",
             "quantity": "Temperature",
             "symbol": "°C",
-            "offset": 273.15
+            "offset": 273.15,
+            "transform": "Affine"
         },
         {
             "enum": "kPa",

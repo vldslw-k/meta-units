@@ -68,7 +68,11 @@ static void dimensionsAndSemantics() {
 }
 
 static void coefficients() {
-  CHECK(get(UnitType::psi).scale == 6894.76);
+  const Transform transform = get(UnitType::C).transform;
+  CHECK(transform == MU_TRANSFORM_AFFINE);
+  CHECK(get(UnitType::angle_coef).transform == MU_TRANSFORM_ATAN);
+  CHECK(get(UnitType::m).transform == MU_TRANSFORM_LINEAR);
+  CHECK(get(UnitType::psi).scale == 6894.757293168361);
   CHECK(get(UnitType::BTU).scale == 1055.05585262);
   CHECK(get(UnitType::F).scale == 5.0 / 9.0);
   CHECK(get(UnitType::F).offset == 255.3722222222222);

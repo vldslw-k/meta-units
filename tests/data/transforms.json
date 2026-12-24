@@ -1,0 +1,94 @@
+{
+    "quantities": [
+        {
+            "enum": "Measure",
+            "dimension": {}
+        }
+    ],
+    "units": [
+        {
+            "enum": "base",
+            "quantity": "Measure",
+            "symbol": "base"
+        },
+        {
+            "enum": "mm",
+            "quantity": "Measure",
+            "symbol": "mm",
+            "scale": 0.001
+        },
+        {
+            "enum": "angle_coef",
+            "quantity": "Measure",
+            "symbol": "linear",
+            "scale": 2
+        },
+        {
+            "enum": "negative",
+            "quantity": "Measure",
+            "symbol": "negative",
+            "scale": -2
+        },
+        {
+            "enum": "affine",
+            "quantity": "Measure",
+            "symbol": "affine",
+            "transform": "Affine",
+            "scale": -2,
+            "offset": 3
+        },
+        {
+            "enum": "slope",
+            "quantity": "Measure",
+            "symbol": "slope",
+            "transform": "Atan"
+        },
+        {
+            "enum": "slope_percent",
+            "quantity": "Measure",
+            "symbol": "%",
+            "transform": "Atan",
+            "scale": 0.01
+        },
+        {
+            "enum": "negative_slope",
+            "quantity": "Measure",
+            "symbol": "negative slope",
+            "transform": "Atan",
+            "scale": -1
+        },
+        {
+            "enum": "dBm",
+            "quantity": "Measure",
+            "symbol": "dBm",
+            "transform": "Exp10",
+            "scale": 0.1,
+            "offset": -3
+        },
+        {
+            "enum": "inverse_log",
+            "quantity": "Measure",
+            "symbol": "inverse log",
+            "transform": "Exp10",
+            "scale": -1
+        },
+        {
+            "enum": "tiny",
+            "quantity": "Measure",
+            "symbol": "tiny",
+            "scale": 1e-300
+        },
+        {
+            "enum": "subnormal",
+            "quantity": "Measure",
+            "symbol": "subnormal",
+            "scale": 1e-320
+        },
+        {
+            "enum": "maximum",
+            "quantity": "Measure",
+            "symbol": "maximum",
+            "scale": 1.7976931348623157e308
+        }
+    ]
+}

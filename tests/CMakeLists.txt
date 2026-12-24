@@ -15,6 +15,9 @@ metaunits_generate(TARGET mu_pressure NO_DEFAULT_DEFINITIONS
 metaunits_generate(TARGET mu_escaping NO_DEFAULT_DEFINITIONS
   DEFINITIONS "${data}/escaping.json")
 metaunits_generate(TARGET mu_user DEFINITIONS "${data}/legacy_extra.json")
+metaunits_generate(TARGET mu_transforms NO_DEFAULT_DEFINITIONS
+  DEFINITIONS "${data}/transforms.json")
+metaunits_generate(TARGET mu_transform_standard DEFINITIONS "${data}/transform_extra.json")
 
 function(metaunits_add_test name source library)
   add_executable(${name} ${source})
@@ -31,6 +34,8 @@ metaunits_add_test(extension_reversed extension.c mu_reversed)
 target_compile_definitions(extension_reversed PRIVATE MU_TEST_REVERSED)
 metaunits_add_test(pressure_only pressure_only.c mu_pressure)
 metaunits_add_test(escaping escaping.c mu_escaping)
+metaunits_add_test(transforms transforms.c mu_transforms)
+metaunits_add_test(transform_standard transform_standard.c mu_transform_standard)
 
 add_test(NAME enum_csharp COMMAND "${CMAKE_COMMAND}"
   "-DCSHARP=${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/mu_example/csharp/MetaUnits.Enums.g.cs"
@@ -51,7 +56,14 @@ metaunits_add_error_test(duplicate "duplicate unit enum"
 metaunits_add_error_test(unknown_quantity "unknown quantity 'Missing'" "${data}/error_unknown_quantity.json")
 metaunits_add_error_test(unknown_axis "unknown dimension axis 'g'" "${data}/error_unknown_axis.json")
 metaunits_add_error_test(fractional_exponent "must be an integer" "${data}/error_fractional.json")
-metaunits_add_error_test(zero_scale "scale must be positive" "${data}/error_scale.json")
+metaunits_add_error_test(zero_scale "scale must be non-zero" "${data}/error_scale.json")
+
+foreach(case unknown case type linear_offset atan_offset default_offset unknown_unit unknown_quantity unknown_root overflow_scale overflow_offset)
+  add_test(NAME transform_error_${case} COMMAND "${CMAKE_COMMAND}"
+    "-DCASE=${case}"
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/transform_errors/${case}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/invalid_transforms.cmake")
+endforeach()
 
 add_test(NAME rebuild COMMAND "${CMAKE_COMMAND}"
   "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"

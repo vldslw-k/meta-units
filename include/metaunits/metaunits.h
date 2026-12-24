@@ -26,6 +26,8 @@ extern "C" {
 typedef uint32_t mu_unit_type;
 typedef uint32_t mu_quantity_type;
 
+typedef enum mu_transform { MU_TRANSFORM_LINEAR = 0, MU_TRANSFORM_AFFINE = 1, MU_TRANSFORM_ATAN = 2, MU_TRANSFORM_EXP10 = 3 } mu_transform;
+
 /* SI base exponents. */
 typedef struct mu_dimension_named {
   int8_t m, kg, s, A, K, mol, cd;
@@ -49,9 +51,10 @@ MU_STATIC_ASSERT(offsetof(mu_dimension_named, cd) == 6);
 typedef struct mu_unit {
   mu_unit_type type;
   mu_quantity_type quantity;
-  double scale; /* si = value * scale + offset */
+  double scale;
   double offset;
   const char* symbol; /* UTF-8, null-terminated, static lifetime */
+  mu_transform transform;
 } mu_unit;
 
 typedef struct mu_unit_span {

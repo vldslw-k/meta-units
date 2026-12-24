@@ -12,6 +12,7 @@ namespace metaunits {
 using Unit = mu_unit;
 using Quantity = mu_quantity;
 using Dimension = mu_dimension;
+using Transform = mu_transform;
 using PredefinedUnits = UnitType;
 
 // Records are static, so returned references and spans never dangle.
