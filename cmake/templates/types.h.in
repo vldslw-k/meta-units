@@ -2,8 +2,12 @@
 #ifndef METAUNITS_TYPES_H
 #define METAUNITS_TYPES_H
 
-enum mu_quantity_constants { @MU_C_QUANTITIES @ };
+/* clang-format off */
+enum mu_quantity_constants {
+@MU_C_QUANTITIES@};
 
-enum mu_unit_constants { @MU_C_UNITS @ };
+enum mu_unit_constants {
+@MU_C_UNITS@};
+/* clang-format on */
 
 #endif

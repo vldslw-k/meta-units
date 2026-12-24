@@ -4,8 +4,12 @@
 
 namespace metaunits {
 
-enum class QuantityType : std::uint32_t { @MU_CPP_QUANTITIES @ };
+// clang-format off
+enum class QuantityType : std::uint32_t {
+@MU_CPP_QUANTITIES@};
 
-enum class UnitType : std::uint32_t { @MU_CPP_UNITS @ };
+enum class UnitType : std::uint32_t {
+@MU_CPP_UNITS@};
+// clang-format on
 
 }  // namespace metaunits
