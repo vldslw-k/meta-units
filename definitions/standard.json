@@ -324,6 +324,18 @@
             "scale": 0.0002777777777777778
         },
         {
+            "enum": "l_per_s",
+            "quantity": "VolumeFlowRate",
+            "symbol": "L/s",
+            "scale": 0.001
+        },
+        {
+            "enum": "CFM",
+            "quantity": "VolumeFlowRate",
+            "symbol": "CFM",
+            "scale": 0.000471947443
+        },
+        {
             "enum": "kJ_per_g",
             "quantity": "SpecificEnthalpy",
             "symbol": "kJ/g",
