@@ -46,7 +46,7 @@ if(METAUNITS_CSHARP)
   endif()
   install(TARGETS metaunits_native RUNTIME DESTINATION native LIBRARY DESTINATION native)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/metaunits/csharp/MetaUnits.Enums.g.cs"
-    DESTINATION generated)
+    DESTINATION generated COMPONENT metaunits_enums)
 endif()
 
 if(METAUNITS_BUILD_TESTS)

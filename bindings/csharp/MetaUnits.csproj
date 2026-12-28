@@ -9,28 +9,29 @@
 
   <PropertyGroup>
     <_MetaUnitsNativeDir>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'native', '$(Configuration)'))</_MetaUnitsNativeDir>
-    <_MetaUnitsNativeName>libmetaunits_native.so</_MetaUnitsNativeName>
-    <_MetaUnitsNativeName Condition="$([MSBuild]::IsOSPlatform('OSX'))">libmetaunits_native.dylib</_MetaUnitsNativeName>
-    <_MetaUnitsNativeName Condition="$([MSBuild]::IsOSPlatform('Windows'))">metaunits_native.dll</_MetaUnitsNativeName>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="$(_MetaUnitsNativeDir)/dist/generated/MetaUnits.Enums.g.cs" Link="MetaUnits.Enums.g.cs" />
-    <None Include="$(_MetaUnitsNativeDir)/dist/native/$(_MetaUnitsNativeName)" Link="$(_MetaUnitsNativeName)"
-          CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
   <!-- Runs on every build: CMake tracks changes of the sources and definitions itself. -->
-  <Target Name="BuildMetaUnitsNative" BeforeTargets="BeforeCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+  <!-- IDE design-time builds only need the enums, which exist right after the configure step. -->
+  <Target Name="BuildMetaUnitsNative" BeforeTargets="AssignTargetPaths;BeforeCompile">
     <ItemGroup>
       <_MetaUnitsDefinition Include="$(MetaUnitsDefinitions)" />
     </ItemGroup>
     <PropertyGroup>
       <_MetaUnitsRoot>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', '..'))</_MetaUnitsRoot>
+      <_MetaUnitsInstallScope Condition="'$(DesignTimeBuild)' == 'true'">--component metaunits_enums</_MetaUnitsInstallScope>
     </PropertyGroup>
     <Exec Command="cmake -S &quot;$(_MetaUnitsRoot)&quot; -B &quot;$(_MetaUnitsNativeDir)&quot; --no-warn-unused-cli &quot;-DCMAKE_BUILD_TYPE=$(Configuration)&quot; -DMETAUNITS_CSHARP=ON -DMETAUNITS_BUILD_TESTS=OFF &quot;-DMETAUNITS_NO_DEFAULT_DEFINITIONS=$(MetaUnitsNoDefaultDefinitions)&quot; &quot;-DMETAUNITS_DEFINITIONS=@(_MetaUnitsDefinition->'%(FullPath)')&quot;" />
-    <Exec Command="cmake --build &quot;$(_MetaUnitsNativeDir)&quot; --config &quot;$(Configuration)&quot; --target metaunits_native" />
-    <Exec Command="cmake --install &quot;$(_MetaUnitsNativeDir)&quot; --config &quot;$(Configuration)&quot; --prefix &quot;$([MSBuild]::NormalizePath('$(_MetaUnitsNativeDir)', 'dist'))&quot;" />
+    <Exec Command="cmake --build &quot;$(_MetaUnitsNativeDir)&quot; --config &quot;$(Configuration)&quot; --target metaunits_native" Condition="'$(DesignTimeBuild)' != 'true'" />
+    <Exec Command="cmake --install &quot;$(_MetaUnitsNativeDir)&quot; --config &quot;$(Configuration)&quot; --prefix &quot;$([MSBuild]::NormalizePath('$(_MetaUnitsNativeDir)', 'dist'))&quot; $(_MetaUnitsInstallScope)" />
+    <ItemGroup>
+      <_MetaUnitsNativeFile Include="$(_MetaUnitsNativeDir)/dist/native/*" />
+      <None Include="@(_MetaUnitsNativeFile)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
   </Target>
 
 </Project>
