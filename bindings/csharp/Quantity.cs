@@ -10,7 +10,7 @@ namespace MetaUnits
         {
             Type = value.Type;
             Dimension = new Dimension(value.Dimension);
-            Units = UnitsApi.CopyUnits(value.Units);
+            Units = MetaUnits.Units.CopyUnits(value.Units);
         }
     }
 }

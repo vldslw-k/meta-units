@@ -80,11 +80,11 @@ elseif(CASE STREQUAL "rebuild")
 using System.Globalization;
 using MetaUnits;
 
-foreach (Unit unit in UnitsApi.GetUnits())
+foreach (Unit unit in Units.GetUnits())
 {
-    UnitType first = UnitsApi.GetCompatibleUnits(unit.Quantity)[0].Type;
+  UnitType first = Units.GetCompatibleUnits(unit.Quantity)[0].Type;
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-        $"{(uint)unit.Type} {unit.Type} {unit.Symbol} {UnitsApi.IsCompatible(unit.Type, first)} {UnitsApi.Convert(unit.Type, first, 1.0)}"));
+    $"{(uint)unit.Type} {unit.Type} {unit.Symbol} {Units.IsCompatible(unit.Type, first)} {Units.Convert(unit.Type, first, 1.0)}"));
 }
 ]=])
 

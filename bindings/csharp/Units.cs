@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace MetaUnits
 {
-    public static class UnitsApi
+    public static class Units
     {
         public static Unit GetUnit(UnitType type)
         {
