@@ -16,7 +16,10 @@
     <Error Condition="'@(MetaUnitsConfiguration)' == ''"
            Text="MetaUnits: add at least one &lt;MetaUnitsConfiguration Include=&quot;units.json&quot; /&gt; item to the project." />
     <PropertyGroup>
-      <_MetaUnitsBuildDir>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'metaunits'))</_MetaUnitsBuildDir>
+      <!-- An IDE may run a design-time build during a real one, so they cannot share a CMake tree. -->
+      <_MetaUnitsBuildName>metaunits</_MetaUnitsBuildName>
+      <_MetaUnitsBuildName Condition="'$(DesignTimeBuild)' == 'true'">metaunits-design</_MetaUnitsBuildName>
+      <_MetaUnitsBuildDir>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', '$(_MetaUnitsBuildName)'))</_MetaUnitsBuildDir>
       <_MetaUnitsDistDir>$([MSBuild]::NormalizePath('$(_MetaUnitsBuildDir)', 'dist'))</_MetaUnitsDistDir>
       <_MetaUnitsInstallScope Condition="'$(DesignTimeBuild)' == 'true'">--component metaunits_enums</_MetaUnitsInstallScope>
     </PropertyGroup>

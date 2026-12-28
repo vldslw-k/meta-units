@@ -38,9 +38,10 @@ if(CASE STREQUAL "examples")
   # An IDE design-time build produces the enums without compiling the native library.
   run(log ${build} "${examples}/shared/MyUnits/MyUnits.csproj"
     -t:Compile -p:DesignTimeBuild=true -p:SkipCompilerExecution=true -p:ProvideCommandLineArgs=true)
-  set(dist "${examples}/shared/MyUnits/obj/Debug/net10.0/metaunits/dist")
+  set(intermediate "${examples}/shared/MyUnits/obj/Debug/net10.0")
+  set(dist "${intermediate}/metaunits-design/dist")
   file(GLOB native "${dist}/native/*")
-  if(NOT EXISTS "${dist}/generated/csharp/MetaUnits.Enums.g.cs" OR native)
+  if(NOT EXISTS "${dist}/generated/csharp/MetaUnits.Enums.g.cs" OR native OR EXISTS "${intermediate}/metaunits")
     message(FATAL_ERROR "Unexpected design-time output in ${dist}: ${native}")
   endif()
 

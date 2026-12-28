@@ -205,7 +205,7 @@ dotnet run --project examples/dotnet/shared/App
 dotnet publish examples/dotnet/shared/App
 ```
 
-`dotnet build` automatically configures, builds, and installs the native `metaunits_native` library and generates `MetaUnits.Enums.g.cs`. Both `build` and `publish` copy the library to their output directories. IDE background builds only generate the enumerations. Intermediate files are stored in the project's `$(IntermediateOutputPath)metaunits/` directory.
+`dotnet build` automatically configures, builds, and installs the native `metaunits_native` library and generates `MetaUnits.Enums.g.cs`. Both `build` and `publish` copy the library to their output directories. IDE background builds only generate the enumerations. Intermediate files are stored in the project's `$(IntermediateOutputPath)metaunits/` directory; IDE background builds use `metaunits-design/` next to it, so they can run alongside a regular build.
 
 - Relative `MetaUnitsConfiguration` paths are resolved from the project directory.
 - The repository can be located inside the project directory: its `.cs` files are excluded from the default glob patterns, and only `bindings/csharp/` is compiled.
