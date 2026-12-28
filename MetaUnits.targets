@@ -1,0 +1,35 @@
+<Project>
+
+  <!-- Default globs of the importing project must not pick up sources of a repository placed inside it. -->
+  <ItemGroup Condition="$(MSBuildThisFileDirectory.StartsWith($([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)')), System.StringComparison.OrdinalIgnoreCase))">
+    <Compile Remove="$(MSBuildThisFileDirectory)**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)bindings/csharp/*.cs" LinkBase="MetaUnits" />
+  </ItemGroup>
+
+  <!-- Runs on every build: CMake tracks changes of the sources and configuration files itself. -->
+  <!-- IDE design-time builds only need the enums, which exist right after the configure step. -->
+  <!-- AssignTargetPaths also serves referencing projects that collect the native library. -->
+  <Target Name="BuildMetaUnitsNative" BeforeTargets="AssignTargetPaths;BeforeCompile">
+    <Error Condition="'@(MetaUnitsConfiguration)' == ''"
+           Text="MetaUnits: add at least one &lt;MetaUnitsConfiguration Include=&quot;units.json&quot; /&gt; item to the project." />
+    <PropertyGroup>
+      <_MetaUnitsBuildDir>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'metaunits'))</_MetaUnitsBuildDir>
+      <_MetaUnitsDistDir>$([MSBuild]::NormalizePath('$(_MetaUnitsBuildDir)', 'dist'))</_MetaUnitsDistDir>
+      <_MetaUnitsInstallScope Condition="'$(DesignTimeBuild)' == 'true'">--component metaunits_enums</_MetaUnitsInstallScope>
+    </PropertyGroup>
+    <!-- The trailing dot keeps the final backslash from escaping the quote. -->
+    <Exec Command="cmake -S &quot;$(MSBuildThisFileDirectory).&quot; -B &quot;$(_MetaUnitsBuildDir)&quot; &quot;-DCMAKE_BUILD_TYPE=$(Configuration)&quot; -DMETAUNITS_BUILD_TESTS=OFF &quot;-DMETAUNITS_CONFIGURATION=@(MetaUnitsConfiguration->'%(FullPath)')&quot;" />
+    <Exec Command="cmake --build &quot;$(_MetaUnitsBuildDir)&quot; --config &quot;$(Configuration)&quot; --target metaunits_native" Condition="'$(DesignTimeBuild)' != 'true'" />
+    <Exec Command="cmake --install &quot;$(_MetaUnitsBuildDir)&quot; --config &quot;$(Configuration)&quot; --prefix &quot;$(_MetaUnitsDistDir)&quot; $(_MetaUnitsInstallScope)" />
+    <ItemGroup>
+      <Compile Include="$(_MetaUnitsDistDir)/generated/csharp/MetaUnits.Enums.g.cs" Link="MetaUnits/MetaUnits.Enums.g.cs" />
+      <_MetaUnitsNativeFile Include="$(_MetaUnitsDistDir)/native/*" />
+      <None Include="@(_MetaUnitsNativeFile)" Link="%(Filename)%(Extension)" Visible="false"
+            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+</Project>

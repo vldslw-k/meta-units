@@ -6,10 +6,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
-    <MetaUnitsTestSource Condition="'$(MetaUnitsTestSource)' == ''">Program.cs</MetaUnitsTestSource>
+    <MetaUnitsTestCatalog Condition="'$(MetaUnitsTestCatalog)' == ''">standard</MetaUnitsTestCatalog>
   </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="$(MetaUnitsTestSource)" />
-    <ProjectReference Include="../../bindings/csharp/MetaUnits.csproj" />
+  <ItemGroup Condition="'$(MetaUnitsTestCatalog)' == 'standard'">
+    <Compile Include="Program.cs" />
+    <MetaUnitsConfiguration Include="../../examples/configurations/standard.json" />
+    <MetaUnitsConfiguration Include="../data/transform_extra.json" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MetaUnitsTestCatalog)' == 'example'">
+    <Compile Include="Example.cs" />
+    <MetaUnitsConfiguration Include="../data/example_base.json" />
+  </ItemGroup>
+  <Import Project="../../MetaUnits.targets" />
 </Project>

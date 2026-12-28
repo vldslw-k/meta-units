@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.21)
+include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
+
+file(REMOVE_RECURSE "${WORK_DIR}")
+configure_command(configure "${SOURCE_DIR}/${PROJECT}" "${WORK_DIR}")
+run(log ${configure} "-DMETAUNITS_SOURCE_DIR=${SOURCE_DIR}" "-DLIBRARY_TYPE=${LIBRARY_TYPE}")
+run(log "${CMAKE_COMMAND}" --build "${WORK_DIR}" --config "${CONFIG}")
+
+if(PROJECT STREQUAL "examples/cmake")
+  foreach(app c_app cpp_app)
+    run_app(output "${WORK_DIR}" ${app})
+    require("${output}" "101\\.972 mmH2O")
+  endforeach()
+else()
+  run_app(output "${WORK_DIR}" c_api)
+  run_app(output "${WORK_DIR}" cpp_api)
+endif()

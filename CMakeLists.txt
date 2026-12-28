@@ -1,52 +1,28 @@
 cmake_minimum_required(VERSION 3.21)
-project(MetaUnits VERSION 0.1.0 LANGUAGES C)
-
-option(METAUNITS_BUILD_TESTS "Build MetaUnits tests" ${PROJECT_IS_TOP_LEVEL})
-
-set(METAUNITS_DEFINITIONS "" CACHE STRING "Additional definition files of the metaunits target")
-option(METAUNITS_NO_DEFAULT_DEFINITIONS "Exclude definitions/standard.json from the metaunits target" OFF)
-option(METAUNITS_CSHARP "Build the native library and enums for bindings/csharp" OFF)
+project(MetaUnits VERSION 0.1.0 LANGUAGES NONE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MetaUnitsGenerate.cmake")
 
-set(metaunits_args TARGET metaunits)
-if(METAUNITS_NO_DEFAULT_DEFINITIONS)
-  list(APPEND metaunits_args NO_DEFAULT_DEFINITIONS)
-endif()
-if(METAUNITS_CSHARP)
-  list(APPEND metaunits_args GENERATE_CSHARP)
-endif()
-if(METAUNITS_DEFINITIONS)
-  set(definitions "${METAUNITS_DEFINITIONS}")
-  if(WIN32)
-    # Macro arguments are re-parsed, so backslashes would become escapes.
-    string(REPLACE "\\" "/" definitions "${definitions}")
-  endif()
-  list(APPEND metaunits_args DEFINITIONS ${definitions})
-endif()
-metaunits_generate(${metaunits_args})
-add_library(MetaUnits::C ALIAS metaunits)
-add_library(MetaUnits::Cpp ALIAS metaunits_cpp)
+# As a subproject MetaUnits only provides metaunits_add_library().
 if(NOT PROJECT_IS_TOP_LEVEL)
-  set_target_properties(metaunits PROPERTIES EXCLUDE_FROM_ALL TRUE)
+  return()
 endif()
 
-if(METAUNITS_CSHARP)
-  add_library(metaunits_native SHARED src/metaunits.c)
-  target_include_directories(metaunits_native PRIVATE "$<TARGET_PROPERTY:metaunits,INCLUDE_DIRECTORIES>")
-  target_compile_features(metaunits_native PRIVATE c_std_11)
-  target_compile_options(metaunits_native PRIVATE "$<$<C_COMPILER_ID:MSVC>:/utf-8>")
-  set_target_properties(metaunits_native PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
-  if(WIN32)
-    # P/Invoke does not probe for the MinGW "lib" prefix on Windows.
-    set_target_properties(metaunits_native PROPERTIES PREFIX "")
-  endif()
-  if(UNIX)
-    target_link_libraries(metaunits_native PRIVATE m)
-  endif()
+set(METAUNITS_CONFIGURATION "" CACHE STRING "Definition files of the metaunits_native library")
+option(METAUNITS_BUILD_TESTS "Build MetaUnits tests" OFF)
+
+if(METAUNITS_CONFIGURATION STREQUAL "" AND NOT METAUNITS_BUILD_TESTS)
+  message(FATAL_ERROR "MetaUnits: nothing to build. Set -DMETAUNITS_CONFIGURATION=<file.json>[;<file.json>...] "
+    "(see examples/configurations/) or -DMETAUNITS_BUILD_TESTS=ON. "
+    "In your own CMake project use add_subdirectory() and metaunits_add_library().")
+endif()
+enable_language(C)
+
+if(NOT METAUNITS_CONFIGURATION STREQUAL "")
+  metaunits_add_library(metaunits_native SHARED CONFIGURATION ${METAUNITS_CONFIGURATION})
   install(TARGETS metaunits_native RUNTIME DESTINATION native LIBRARY DESTINATION native)
-  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/metaunits/csharp/MetaUnits.Enums.g.cs"
-    DESTINATION generated COMPONENT metaunits_enums)
+  install(FILES "${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/metaunits_native/csharp/MetaUnits.Enums.g.cs"
+    DESTINATION generated/csharp COMPONENT metaunits_enums)
 endif()
 
 if(METAUNITS_BUILD_TESTS)

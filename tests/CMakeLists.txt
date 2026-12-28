@@ -3,21 +3,18 @@ if(MSVC)
 endif()
 
 set(data "${CMAKE_CURRENT_SOURCE_DIR}/data")
+set(standard "${PROJECT_SOURCE_DIR}/examples/configurations/standard.json")
 
-metaunits_generate(TARGET mu_example NO_DEFAULT_DEFINITIONS GENERATE_CSHARP
-  DEFINITIONS "${data}/example_base.json")
-metaunits_generate(TARGET mu_extended NO_DEFAULT_DEFINITIONS
-  DEFINITIONS "${data}/example_base.json" "${data}/example_mmh2o.json")
-metaunits_generate(TARGET mu_reversed NO_DEFAULT_DEFINITIONS
-  DEFINITIONS "${data}/example_mmh2o.json" "${data}/example_base.json")
-metaunits_generate(TARGET mu_pressure NO_DEFAULT_DEFINITIONS
-  DEFINITIONS "${data}/pressure_only.json")
-metaunits_generate(TARGET mu_escaping NO_DEFAULT_DEFINITIONS
-  DEFINITIONS "${data}/escaping.json")
-metaunits_generate(TARGET mu_user DEFINITIONS "${data}/legacy_extra.json")
-metaunits_generate(TARGET mu_transforms NO_DEFAULT_DEFINITIONS
-  DEFINITIONS "${data}/transforms.json")
-metaunits_generate(TARGET mu_transform_standard DEFINITIONS "${data}/transform_extra.json")
+metaunits_add_library(mu_standard CONFIGURATION "${standard}")
+metaunits_add_library(mu_shared SHARED CONFIGURATION "${standard}")
+metaunits_add_library(mu_example CONFIGURATION data/example_base.json)
+metaunits_add_library(mu_extended CONFIGURATION "${data}/example_base.json" "${data}/example_mmh2o.json")
+metaunits_add_library(mu_reversed CONFIGURATION "${data}/example_mmh2o.json" "${data}/example_base.json")
+metaunits_add_library(mu_pressure CONFIGURATION "${data}/pressure_only.json")
+metaunits_add_library(mu_escaping CONFIGURATION "${data}/escaping.json")
+metaunits_add_library(mu_user CONFIGURATION "${standard}" "${data}/legacy_extra.json")
+metaunits_add_library(mu_transforms CONFIGURATION "${data}/transforms.json")
+metaunits_add_library(mu_transform_standard CONFIGURATION "${standard}" "${data}/transform_extra.json")
 
 function(metaunits_add_test name source library)
   add_executable(${name} ${source})
@@ -26,10 +23,12 @@ function(metaunits_add_test name source library)
   add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
-metaunits_add_test(c_api api/c_api.c MetaUnits::C)
-metaunits_add_test(cpp_api api/cpp_api.cpp MetaUnits::Cpp)
+metaunits_add_test(c_api api/c_api.c mu_standard)
+metaunits_add_test(cpp_api api/cpp_api.cpp mu_standard)
+metaunits_add_test(c_api_shared api/c_api.c mu_shared)
+metaunits_add_test(cpp_api_shared api/cpp_api.cpp mu_shared)
 metaunits_add_test(enum_c generation/enum.c mu_example)
-metaunits_add_test(enum_cpp generation/enum.cpp mu_example_cpp)
+metaunits_add_test(enum_cpp generation/enum.cpp mu_example)
 metaunits_add_test(extension generation/extension.c mu_extended)
 metaunits_add_test(extension_reversed generation/extension.c mu_reversed)
 target_compile_definitions(extension_reversed PRIVATE MU_TEST_REVERSED)
@@ -42,21 +41,47 @@ add_test(NAME enum_csharp COMMAND "${CMAKE_COMMAND}"
   "-DCSHARP=${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/mu_example/csharp/MetaUnits.Enums.g.cs"
   -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_csharp.cmake")
 
+set(toolchain_args
+  "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+  "-DGENERATOR=${CMAKE_GENERATOR}"
+  "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
+  "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
+  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+  "-DC_COMPILER=${CMAKE_C_COMPILER}"
+  "-DCXX_COMPILER=${CMAKE_CXX_COMPILER}"
+  "-DCONFIG=$<CONFIG>"
+  "-DEXE_SUFFIX=${CMAKE_EXECUTABLE_SUFFIX}")
+
+# Runs a script which builds a separate project from a clean directory.
+function(metaunits_add_script_test name script)
+  add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}" ${toolchain_args}
+    "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/work/${name}" ${ARGN}
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/${script}")
+endfunction()
+
+metaunits_add_script_test(rebuild check_rebuild.cmake)
+metaunits_add_script_test(consumer_static check_consumer.cmake -DPROJECT=tests/consumer)
+metaunits_add_script_test(consumer_shared check_consumer.cmake -DPROJECT=tests/consumer -DLIBRARY_TYPE=SHARED)
+metaunits_add_script_test(example_cmake check_consumer.cmake -DPROJECT=examples/cmake)
+
+foreach(case both unknown unknown_first missing_value empty no_name no_c missing_file directory paths top_level_empty)
+  metaunits_add_script_test(arguments_${case} check_arguments.cmake -DCASE=${case})
+endforeach()
+
 find_program(METAUNITS_DOTNET_EXECUTABLE dotnet)
 if(METAUNITS_DOTNET_EXECUTABLE)
   # Separate artifact directories keep the two native builds apart.
-  add_test(NAME csharp_api COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
-    --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
-    --configuration Release
-    "-p:MetaUnitsDefinitions=${data}/transform_extra.json"
-    "-p:ArtifactsPath=${CMAKE_CURRENT_BINARY_DIR}/csharp")
-  add_test(NAME csharp_custom_catalog COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
-    --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
-    --configuration Release
-    "-p:MetaUnitsTestSource=Example.cs"
-    "-p:MetaUnitsDefinitions=${data}/example_base.json"
-    "-p:MetaUnitsNoDefaultDefinitions=true"
-    "-p:ArtifactsPath=${CMAKE_CURRENT_BINARY_DIR}/csharp_example")
+  foreach(catalog standard example)
+    add_test(NAME csharp_${catalog} COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
+      --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
+      --configuration Release
+      "-p:MetaUnitsTestCatalog=${catalog}"
+      "-p:ArtifactsPath=${CMAKE_CURRENT_BINARY_DIR}/csharp_${catalog}")
+  endforeach()
+  foreach(case rebuild errors examples)
+    metaunits_add_script_test(dotnet_${case} check_dotnet.cmake
+      "-DDOTNET=${METAUNITS_DOTNET_EXECUTABLE}" -DCASE=${case})
+  endforeach()
 endif()
 
 function(metaunits_add_error_test name expected definitions)
@@ -83,18 +108,6 @@ foreach(case unknown case type linear_offset atan_offset default_offset unknown_
     -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/invalid_transforms.cmake")
 endforeach()
 
-add_test(NAME rebuild COMMAND "${CMAKE_COMMAND}"
-  "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
-  "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/rebuild_work"
-  "-DGENERATOR=${CMAKE_GENERATOR}"
-  "-DGENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
-  "-DGENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}"
-  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
-  "-DC_COMPILER=${CMAKE_C_COMPILER}"
-  "-DCONFIG=$<CONFIG>"
-  "-DEXE_SUFFIX=${CMAKE_EXECUTABLE_SUFFIX}"
-  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_rebuild.cmake")
-
 find_package(GTest QUIET)
 if(GTest_FOUND)
   include(GoogleTest)
@@ -104,9 +117,9 @@ if(GTest_FOUND)
     gtest_discover_tests(${name} DISCOVERY_MODE PRE_TEST)
   endfunction()
 
-  metaunits_add_gtest(UnitConverterTest legacy/UnitConverterTest.cpp MetaUnits::Cpp)
-  metaunits_add_gtest(UnitsCompatibilityTest legacy/UnitsCompatibilityTest.cpp MetaUnits::Cpp)
-  metaunits_add_gtest(UserUnitsTest legacy/UserUnitsTest.cpp mu_user_cpp)
+  metaunits_add_gtest(UnitConverterTest legacy/UnitConverterTest.cpp mu_standard)
+  metaunits_add_gtest(UnitsCompatibilityTest legacy/UnitsCompatibilityTest.cpp mu_standard)
+  metaunits_add_gtest(UserUnitsTest legacy/UserUnitsTest.cpp mu_user)
 else()
   message(WARNING "MetaUnits: GoogleTest not found, ported GoogleTest scenarios are skipped")
 endif()
