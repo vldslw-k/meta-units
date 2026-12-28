@@ -17,5 +17,9 @@
     <Compile Include="Example.cs" />
     <MetaUnitsConfiguration Include="../data/example_base.json" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MetaUnitsTestCatalog)' == 'identifiers'">
+    <Compile Include="Identifiers.cs" />
+    <MetaUnitsConfiguration Include="../data/identifiers.json" />
+  </ItemGroup>
   <Import Project="../../MetaUnits.targets" />
 </Project>

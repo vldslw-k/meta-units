@@ -10,6 +10,7 @@ namespace MetaUnits
         public double Offset { get; }
         public string Symbol { get; }
         public Transform Transform { get; }
+        public string Identifier { get; }
 
         internal Unit(NativeUnit value)
         {
@@ -19,6 +20,7 @@ namespace MetaUnits
             Offset = value.Offset;
             Symbol = Marshal.PtrToStringUTF8(value.Symbol) ?? string.Empty;
             Transform = value.Transform;
+            Identifier = Marshal.PtrToStringUTF8(value.Identifier) ?? string.Empty;
         }
     }
 }

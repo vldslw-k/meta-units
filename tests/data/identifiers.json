@@ -1,0 +1,18 @@
+{
+    "quantities": [
+        { "enum": "Pressure", "dimension": { "kg": 1, "m": -1, "s": -2 } },
+        { "enum": "Density", "dimension": { "kg": 1, "m": -3 } },
+        { "enum": "Alpha", "dimension": {} }
+    ],
+    "units": [
+        { "enum": "Pa_1", "quantity": "Pressure", "symbol": "Pa.1", "scale": 2 },
+        { "enum": "pa", "quantity": "Pressure", "symbol": "pa", "scale": 3 },
+        { "enum": "kg_per_m3", "quantity": "Density", "symbol": "kg/m³" },
+        { "enum": "Pa", "quantity": "Pressure", "symbol": "Pa" },
+        { "enum": "Pa2", "quantity": "Pressure", "symbol": "Pa²", "scale": 4 },
+        { "enum": "Density", "quantity": "Density", "symbol": "ρ", "scale": 5 },
+        { "enum": "Pa10", "quantity": "Pressure", "symbol": "Pa¹⁰", "scale": 10 },
+        { "enum": "MPa", "quantity": "Pressure", "symbol": "MPa", "scale": 1000000 },
+        { "enum": "kPa", "quantity": "Pressure", "symbol": "kPa", "scale": 1000 }
+    ]
+}

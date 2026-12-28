@@ -7,7 +7,7 @@
  * Errors: an unknown identifier yields NULL, an empty span, 0 or NaN, depending on the result type.
  * Conversion between different quantities yields NaN.
  *
- * Identifiers are local to one build configuration; persist the textual enum names instead.
+ * Numeric IDs are local to one build configuration; persist the identifier strings instead.
  */
 #ifndef METAUNITS_METAUNITS_H
 #define METAUNITS_METAUNITS_H
@@ -55,6 +55,7 @@ typedef struct mu_unit {
   double offset;
   const char* symbol; /* UTF-8, null-terminated, static lifetime */
   mu_transform transform;
+  const char* identifier; /* enum name from the configuration, static lifetime */
 } mu_unit;
 
 typedef struct mu_unit_span {
@@ -66,6 +67,7 @@ typedef struct mu_quantity {
   mu_quantity_type type;
   mu_dimension dimension;
   mu_unit_span units;
+  const char* identifier; /* enum name from the configuration, static lifetime */
 } mu_quantity;
 
 typedef struct mu_quantity_span {
@@ -75,6 +77,9 @@ typedef struct mu_quantity_span {
 
 const mu_unit* mu_get_unit(mu_unit_type type);
 const mu_quantity* mu_get_quantity(mu_quantity_type type);
+/* Exact, case-sensitive match; NULL for NULL or an unknown identifier. */
+const mu_unit* mu_find_unit(const char* identifier);
+const mu_quantity* mu_find_quantity(const char* identifier);
 mu_unit_span mu_get_units(void);
 mu_quantity_span mu_get_quantities(void);
 mu_unit_span mu_get_compatible_units(mu_quantity_type quantity);

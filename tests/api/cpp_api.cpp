@@ -115,7 +115,20 @@ static void specialCases() {
   CHECK(quantityThrew);
 }
 
+static void identifiers() {
+  for (const Unit& u : getUnits()) {
+    CHECK(findUnit(u.identifier) == static_cast<UnitType>(u.type));
+  }
+  for (const Quantity& q : getQuantities()) {
+    CHECK(findQuantity(q.identifier) == static_cast<QuantityType>(q.type));
+  }
+  CHECK(identifier(UnitType::kPa) == "kPa");
+  CHECK(identifier(QuantityType::Pressure) == "Pressure");
+  CHECK(!findUnit("missing"));
+}
+
 int main() {
+  identifiers();
   documentedExample();
   completeness();
   dimensionsAndSemantics();

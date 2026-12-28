@@ -25,5 +25,17 @@ int main(void) {
   CHECK(mu_is_compatible(MU_UNIT_Pa, bad) == 0);
   CHECK(isnan(mu_convert(bad, bad, 1.0)));
   CHECK(isnan(mu_convert(MU_UNIT_Pa, MU_UNIT_m, 1.0)));
+
+  const mu_unit_span units = mu_get_units();
+  for (size_t i = 0; i < units.size; ++i) {
+    CHECK(mu_find_unit(units.data[i].identifier) == mu_get_unit((mu_unit_type)i));
+  }
+  const mu_quantity_span quantities = mu_get_quantities();
+  for (size_t i = 0; i < quantities.size; ++i) {
+    CHECK(mu_find_quantity(quantities.data[i].identifier) == mu_get_quantity((mu_quantity_type)i));
+  }
+  CHECK(mu_find_unit("kPa") == kpa);
+  CHECK(mu_find_unit(NULL) == NULL);
+  CHECK(mu_find_quantity("") == NULL);
   return 0;
 }

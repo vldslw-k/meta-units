@@ -4,3 +4,10 @@ static const mu_unit mu_units_table[] = {
 
 static const mu_quantity mu_quantities_table[] = {
 @MU_QUANTITY_ROWS@};
+
+/* Sorted by identifier for binary search. */
+static const mu_unit_type mu_units_by_identifier[] = {
+@MU_UNIT_INDEX@};
+
+static const mu_quantity_type mu_quantities_by_identifier[] = {
+@MU_QUANTITY_INDEX@};

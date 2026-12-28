@@ -19,6 +19,23 @@ namespace MetaUnits
             return new Quantity(Marshal.PtrToStructure<NativeQuantity>(pointer));
         }
 
+        public static bool TryFindUnit(string? identifier, out Unit unit)
+        {
+            IntPtr pointer = IsSearchable(identifier) ? NativeMethods.FindUnit(identifier!) : IntPtr.Zero;
+            unit = pointer == IntPtr.Zero ? default : new Unit(Marshal.PtrToStructure<NativeUnit>(pointer));
+            return pointer != IntPtr.Zero;
+        }
+
+        public static bool TryFindQuantity(string? identifier, out Quantity quantity)
+        {
+            IntPtr pointer = IsSearchable(identifier) ? NativeMethods.FindQuantity(identifier!) : IntPtr.Zero;
+            quantity = pointer == IntPtr.Zero ? default : new Quantity(Marshal.PtrToStructure<NativeQuantity>(pointer));
+            return pointer != IntPtr.Zero;
+        }
+
+        // An embedded null would silently truncate the native string.
+        private static bool IsSearchable(string? identifier) => identifier != null && identifier.IndexOf('\0') < 0;
+
         public static Unit[] GetUnits() => CopyUnits(NativeMethods.GetUnits());
 
         public static Quantity[] GetQuantities()

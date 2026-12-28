@@ -172,6 +172,17 @@ function(_metaunits_enum out names prefix indent)
   set(${out} "${rows}" PARENT_SCOPE)
 endfunction()
 
+# Table indices in strcmp() order of the identifiers.
+function(_metaunits_identifier_index out names prefix)
+  set(sorted ${${names}})
+  list(SORT sorted COMPARE STRING CASE SENSITIVE ORDER ASCENDING)
+  set(rows "")
+  foreach(name IN LISTS sorted)
+    string(APPEND rows "    ${prefix}${name},\n")
+  endforeach()
+  set(${out} "${rows}" PARENT_SCOPE)
+endfunction()
+
 # Writers read the validated catalog in the calling function's scope.
 function(_metaunits_write_c output_dir templates)
   _metaunits_enum(MU_C_QUANTITIES quantity_names MU_QUANTITY_ "    ")
@@ -186,7 +197,7 @@ function(_metaunits_write_c output_dir templates)
       string(APPEND MU_UNIT_ROWS
         "    {MU_UNIT_${unit}, MU_QUANTITY_${quantity}, "
         "${unit_${unit}_scale}, ${unit_${unit}_offset}, "
-        "\"${symbol}\", MU_TRANSFORM_${unit_${unit}_transform}},\n")
+        "\"${symbol}\", MU_TRANSFORM_${unit_${unit}_transform}, \"${unit}\"},\n")
     endforeach()
     if(size EQUAL 0)
       set(span "{NULL, 0}")
@@ -194,9 +205,11 @@ function(_metaunits_write_c output_dir templates)
       set(span "{mu_units_table + ${first}, ${size}}")
     endif()
     string(APPEND MU_QUANTITY_ROWS
-      "    {MU_QUANTITY_${quantity}, {.named = {${quantity_${quantity}_dimension}}}, ${span}},\n")
+      "    {MU_QUANTITY_${quantity}, {.named = {${quantity_${quantity}_dimension}}}, ${span}, \"${quantity}\"},\n")
     math(EXPR first "${first} + ${size}")
   endforeach()
+  _metaunits_identifier_index(MU_UNIT_INDEX ordered_units MU_UNIT_)
+  _metaunits_identifier_index(MU_QUANTITY_INDEX quantity_names MU_QUANTITY_)
   configure_file("${templates}/types.h.in" "${output_dir}/include/metaunits/types.h" @ONLY)
   configure_file("${templates}/metaunits_data.inc.in" "${output_dir}/src/metaunits_data.inc" @ONLY)
 endfunction()

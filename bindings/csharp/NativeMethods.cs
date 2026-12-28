@@ -17,6 +17,7 @@ namespace MetaUnits
         internal double Scale, Offset;
         internal IntPtr Symbol;
         internal Transform Transform;
+        internal IntPtr Identifier;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -32,6 +33,7 @@ namespace MetaUnits
         internal QuantityType Type;
         internal NativeDimension Dimension;
         internal NativeSpan Units;
+        internal IntPtr Identifier;
     }
 
     internal static class NativeMethods
@@ -42,6 +44,10 @@ namespace MetaUnits
         internal static extern IntPtr GetUnit(UnitType type);
         [DllImport(Library, EntryPoint = "mu_get_quantity", CallingConvention = CallingConvention.Cdecl)]
         internal static extern IntPtr GetQuantity(QuantityType type);
+        [DllImport(Library, EntryPoint = "mu_find_unit", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern IntPtr FindUnit([MarshalAs(UnmanagedType.LPUTF8Str)] string identifier);
+        [DllImport(Library, EntryPoint = "mu_find_quantity", CallingConvention = CallingConvention.Cdecl)]
+        internal static extern IntPtr FindQuantity([MarshalAs(UnmanagedType.LPUTF8Str)] string identifier);
         [DllImport(Library, EntryPoint = "mu_get_units", CallingConvention = CallingConvention.Cdecl)]
         internal static extern NativeSpan GetUnits();
         [DllImport(Library, EntryPoint = "mu_get_quantities", CallingConvention = CallingConvention.Cdecl)]

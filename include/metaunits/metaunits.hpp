@@ -3,6 +3,7 @@
 #include <metaunits/metaunits.h>
 
 #include <metaunits/types.hpp>
+#include <optional>
 #include <span>
 #include <stdexcept>
 #include <string_view>
@@ -56,6 +57,27 @@ inline bool isCompatible(const Unit& from, const Unit& to) noexcept { return mu_
 inline std::string_view symbol(const Unit& unit) noexcept { return unit.symbol; }
 
 inline std::string_view symbol(UnitType type) { return get(type).symbol; }
+
+inline std::string_view identifier(const Unit& unit) noexcept { return unit.identifier; }
+
+inline std::string_view identifier(const Quantity& quantity) noexcept { return quantity.identifier; }
+
+inline std::string_view identifier(UnitType type) { return get(type).identifier; }
+
+inline std::string_view identifier(QuantityType type) { return get(type).identifier; }
+
+// const char* rather than string_view: the C lookup needs a null terminator.
+inline std::optional<UnitType> findUnit(const char* name) noexcept {
+  const Unit* unit = mu_find_unit(name);
+  if (!unit) return std::nullopt;
+  return static_cast<UnitType>(unit->type);
+}
+
+inline std::optional<QuantityType> findQuantity(const char* name) noexcept {
+  const Quantity* quantity = mu_find_quantity(name);
+  if (!quantity) return std::nullopt;
+  return static_cast<QuantityType>(quantity->type);
+}
 
 class UnitConverter {
  public:

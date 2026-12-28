@@ -16,6 +16,9 @@ metaunits_add_library(mu_user CONFIGURATION "${standard}" "${data}/legacy_extra.
 metaunits_add_library(mu_transforms CONFIGURATION "${data}/transforms.json")
 metaunits_add_library(mu_transform_standard CONFIGURATION "${standard}" "${data}/transform_extra.json")
 
+metaunits_add_library(mu_identifiers CONFIGURATION "${data}/identifiers.json")
+metaunits_add_library(mu_single CONFIGURATION "${data}/single.json")
+
 function(metaunits_add_test name source library)
   add_executable(${name} ${source})
   target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
@@ -34,6 +37,9 @@ metaunits_add_test(extension_reversed generation/extension.c mu_reversed)
 target_compile_definitions(extension_reversed PRIVATE MU_TEST_REVERSED)
 metaunits_add_test(pressure_only generation/pressure_only.c mu_pressure)
 metaunits_add_test(escaping generation/escaping.c mu_escaping)
+metaunits_add_test(identifiers_c generation/identifiers.c mu_identifiers)
+metaunits_add_test(identifiers_cpp generation/identifiers.cpp mu_identifiers)
+metaunits_add_test(identifiers_single generation/single.c mu_single)
 metaunits_add_test(transforms transforms/transforms.c mu_transforms)
 metaunits_add_test(transform_standard transforms/transform_standard.c mu_transform_standard)
 
@@ -71,7 +77,7 @@ endforeach()
 find_program(METAUNITS_DOTNET_EXECUTABLE dotnet)
 if(METAUNITS_DOTNET_EXECUTABLE)
   # Separate artifact directories keep the two native builds apart.
-  foreach(catalog standard example)
+  foreach(catalog standard example identifiers)
     add_test(NAME csharp_${catalog} COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
       --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
       --configuration Release

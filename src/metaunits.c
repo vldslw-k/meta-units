@@ -1,5 +1,6 @@
 #include <math.h>
 #include <metaunits/metaunits.h>
+#include <string.h>
 
 #include "metaunits_data.inc"
 
@@ -9,6 +10,50 @@ const mu_unit* mu_get_unit(mu_unit_type type) { return type < MU_COUNT(mu_units_
 
 const mu_quantity* mu_get_quantity(mu_quantity_type type) {
   return type < MU_COUNT(mu_quantities_table) ? &mu_quantities_table[type] : NULL;
+}
+
+const mu_unit* mu_find_unit(const char* identifier) {
+  if (!identifier) {
+    return NULL;
+  }
+  size_t first = 0;
+  size_t last = MU_COUNT(mu_units_by_identifier);
+  while (first < last) {
+    const size_t middle = first + (last - first) / 2;
+    const mu_unit* unit = &mu_units_table[mu_units_by_identifier[middle]];
+    const int order = strcmp(identifier, unit->identifier);
+    if (order == 0) {
+      return unit;
+    }
+    if (order < 0) {
+      last = middle;
+    } else {
+      first = middle + 1;
+    }
+  }
+  return NULL;
+}
+
+const mu_quantity* mu_find_quantity(const char* identifier) {
+  if (!identifier) {
+    return NULL;
+  }
+  size_t first = 0;
+  size_t last = MU_COUNT(mu_quantities_by_identifier);
+  while (first < last) {
+    const size_t middle = first + (last - first) / 2;
+    const mu_quantity* quantity = &mu_quantities_table[mu_quantities_by_identifier[middle]];
+    const int order = strcmp(identifier, quantity->identifier);
+    if (order == 0) {
+      return quantity;
+    }
+    if (order < 0) {
+      last = middle;
+    } else {
+      first = middle + 1;
+    }
+  }
+  return NULL;
 }
 
 mu_unit_span mu_get_units(void) {

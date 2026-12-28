@@ -86,6 +86,15 @@ foreach (Unit unit in Units.GetUnits())
     Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
     $"{(uint)unit.Type} {unit.Type} {unit.Symbol} {Units.IsCompatible(unit.Type, first)} {Units.Convert(unit.Type, first, 1.0)}"));
 }
+
+// Strings saved by an earlier build of the application.
+string[] saved = { "C", "MPa" };
+for (int index = 0; index < saved.Length; ++index)
+{
+  Console.WriteLine(Units.TryFindUnit(saved[index], out Unit found)
+    ? $"saved{index} {(uint)found.Type}"
+    : $"saved{index} none");
+}
 ]=])
 
   set(import "external/meta-units/MetaUnits.targets")
@@ -98,6 +107,8 @@ foreach (Unit unit in Units.GetUnits())
   run(output "${DOTNET}" "${dll}")
   require("${output}" "1 kPa kPa True 1000[\r\n]")
   require("${output}" "2 mmH2O [^\n]+ True 9\\.80665[\r\n]")
+  require("${output}" "saved0 3[\r\n]")
+  require("${output}" "saved1 none")
 
   string(JSON count LENGTH "${json}" units)
   string(JSON json SET "${json}" units ${count}
@@ -107,6 +118,8 @@ foreach (Unit unit in Units.GetUnits())
   run(output "${DOTNET}" "${dll}")
   require("${output}" "3 MPa M-Pa True 1000000[\r\n]")
   require("${output}" "4 C [^\n]+ True 1[\r\n]")
+  require("${output}" "saved0 4[\r\n]")
+  require("${output}" "saved1 3[\r\n]")
 
   write_project("${app}/App.csproj" "${import}" "${base_item}")
   run(log ${build} "${app}/App.csproj")
@@ -115,6 +128,8 @@ foreach (Unit unit in Units.GetUnits())
     message(FATAL_ERROR "Stale units:\n${output}")
   endif()
   require("${output}" "2 C [^\n]+ True 1[\r\n]")
+  require("${output}" "saved0 2[\r\n]")
+  require("${output}" "saved1 none")
 
 elseif(CASE STREQUAL "errors")
   set(project "${WORK_DIR}/App.csproj")
