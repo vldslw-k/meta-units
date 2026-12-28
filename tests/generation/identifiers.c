@@ -44,8 +44,7 @@ int main(void) {
   CHECK_NEAR(mu_convert(MU_UNIT_kPa, MU_UNIT_Pa, 1.0), 1000.0);
 
   /* Missing before, between and after the keys, and near misses. */
-  static const char* const missing[] = {"",    "A",   "P",   "PA",     "Pa1",   "Pa20",        "Pa_",
-                                        " Pa", "Pa ", "zzz", "kg/m³", "Pa.1", "MU_UNIT_Pa", "0"};
+  static const char* const missing[] = {"", "A", "P", "PA", "Pa1", "Pa20", "Pa_", " Pa", "Pa ", "zzz", "kg/m³", "Pa.1", "MU_UNIT_Pa", "0"};
   for (size_t i = 0; i < COUNT(missing); ++i) {
     CHECK(mu_find_unit(missing[i]) == NULL);
     CHECK(mu_find_quantity(missing[i]) == NULL);
