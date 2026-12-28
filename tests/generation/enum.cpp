@@ -15,4 +15,4 @@ static_assert(static_cast<int>(UnitType::K) == 3);
 static_assert(static_cast<int>(UnitType::delta_C) == 4);
 static_assert(static_cast<int>(UnitType::percent) == 5);
 
-int main() { return metaunits::getUnits().size() == 6 ? 0 : 1; }
+int main() { return metaunits::getUnits().size() == 6 && metaunits::getQuantities().size() == 4 ? 0 : 1; }

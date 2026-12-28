@@ -42,6 +42,23 @@ add_test(NAME enum_csharp COMMAND "${CMAKE_COMMAND}"
   "-DCSHARP=${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/mu_example/csharp/MetaUnits.Enums.g.cs"
   -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_csharp.cmake")
 
+find_program(METAUNITS_DOTNET_EXECUTABLE dotnet)
+if(METAUNITS_DOTNET_EXECUTABLE)
+  # Separate artifact directories keep the two native builds apart.
+  add_test(NAME csharp_api COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
+    --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
+    --configuration Release
+    "-p:MetaUnitsDefinitions=${data}/transform_extra.json"
+    "-p:ArtifactsPath=${CMAKE_CURRENT_BINARY_DIR}/csharp")
+  add_test(NAME csharp_custom_catalog COMMAND "${METAUNITS_DOTNET_EXECUTABLE}" run
+    --project "${CMAKE_CURRENT_SOURCE_DIR}/csharp/MetaUnits.Tests.csproj"
+    --configuration Release
+    "-p:MetaUnitsTestSource=Example.cs"
+    "-p:MetaUnitsDefinitions=${data}/example_base.json"
+    "-p:MetaUnitsNoDefaultDefinitions=true"
+    "-p:ArtifactsPath=${CMAKE_CURRENT_BINARY_DIR}/csharp_example")
+endif()
+
 function(metaunits_add_error_test name expected definitions)
   add_test(NAME config_error_${name} COMMAND "${CMAKE_COMMAND}"
     "-DDEFINITIONS=${definitions}"

@@ -7,6 +7,8 @@ int main(void) {
   const double pi = 3.14159265358979323846;
   const mu_unit_type types[] = {MU_UNIT_mm,       MU_UNIT_affine,         MU_UNIT_slope_percent, MU_UNIT_dBm,
                                 MU_UNIT_negative, MU_UNIT_negative_slope, MU_UNIT_inverse_log};
+  CHECK(mu_get_quantities().size == 1);
+  CHECK(mu_get_units().size == 13);
   CHECK(mu_get_unit(MU_UNIT_base)->transform == MU_TRANSFORM_LINEAR);
   CHECK(mu_get_unit(MU_UNIT_angle_coef)->transform == MU_TRANSFORM_LINEAR);
   CHECK(mu_get_unit(MU_UNIT_affine)->transform == MU_TRANSFORM_AFFINE);

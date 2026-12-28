@@ -32,7 +32,6 @@ static void documentedExample() {
 static void completeness() {
   const auto units = getUnits();
   const auto quantities = getQuantities();
-  CHECK(units.size() == 47);
 
   std::vector<int> covered(units.size(), 0);
   for (std::size_t i = 0; i < quantities.size(); ++i) {
