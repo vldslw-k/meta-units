@@ -1,0 +1,4 @@
+{
+  "quantities": [{"enum": "Length", "dimension": {"m": 1}}],
+  "units": [{"enum": "m\u0000suffix", "quantity": "Length", "symbol": "m"}]
+}

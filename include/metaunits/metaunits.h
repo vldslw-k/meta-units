@@ -28,6 +28,8 @@ typedef uint32_t mu_quantity_type;
 
 typedef enum mu_transform { MU_TRANSFORM_LINEAR = 0, MU_TRANSFORM_AFFINE = 1, MU_TRANSFORM_ATAN = 2, MU_TRANSFORM_EXP10 = 3 } mu_transform;
 
+MU_STATIC_ASSERT(sizeof(mu_transform) == sizeof(int32_t));
+
 /* SI base exponents. */
 typedef struct mu_dimension_named {
   int8_t m, kg, s, A, K, mol, cd;
@@ -75,6 +77,8 @@ typedef struct mu_quantity_span {
   size_t size;
 } mu_quantity_span;
 
+/* Opaque catalog and ABI fingerprint, borrowed for the lifetime of the library. */
+const char* mu_configuration_id(void);
 const mu_unit* mu_get_unit(mu_unit_type type);
 const mu_quantity* mu_get_quantity(mu_quantity_type type);
 /* Exact, case-sensitive match; NULL for NULL or an unknown identifier. */

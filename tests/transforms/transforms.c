@@ -26,6 +26,12 @@ int main(void) {
   CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, pi / 2) == INFINITY);
   CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, -pi / 2) == -INFINITY);
   CHECK(isinf(mu_convert(MU_UNIT_base, MU_UNIT_slope, 3 * pi / 2)));
+  const double below = mu_convert(MU_UNIT_base, MU_UNIT_slope, nextafter(pi / 2, 0.0));
+  const double above = mu_convert(MU_UNIT_base, MU_UNIT_slope, nextafter(pi / 2, pi));
+  CHECK(isfinite(below) && below > 0);
+  CHECK(isfinite(above) && above < 0);
+  const double steep = mu_convert(MU_UNIT_slope, MU_UNIT_base, 1e12);
+  CHECK(isfinite(mu_convert(MU_UNIT_base, MU_UNIT_slope, steep)));
   CHECK_NEAR(mu_convert(MU_UNIT_slope, MU_UNIT_base, INFINITY), pi / 2);
   CHECK_NEAR(mu_convert(MU_UNIT_slope, MU_UNIT_base, -INFINITY), -pi / 2);
   CHECK_NEAR(mu_convert(MU_UNIT_dBm, MU_UNIT_base, 0), 0.001);

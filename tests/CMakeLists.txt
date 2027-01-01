@@ -105,6 +105,7 @@ metaunits_add_error_test(duplicate "duplicate unit enum"
 metaunits_add_error_test(unknown_quantity "unknown quantity 'Missing'" "${data}/error_unknown_quantity.json")
 metaunits_add_error_test(unknown_axis "unknown dimension axis 'g'" "${data}/error_unknown_axis.json")
 metaunits_add_error_test(fractional_exponent "must be an integer" "${data}/error_fractional.json")
+metaunits_add_error_test(nul "embedded NUL" "${data}/error_nul.json")
 metaunits_add_error_test(zero_scale "scale must be non-zero" "${data}/error_scale.json")
 
 foreach(case unknown case type linear_offset atan_offset default_offset unknown_unit unknown_quantity unknown_root overflow_scale overflow_offset)
