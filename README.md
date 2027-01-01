@@ -12,6 +12,21 @@ The core includes a header-only C++20 wrapper and C# bindings. Both interfaces u
 
 Building requires **CMake 3.21 or later**. Each library instance receives an explicit list of configuration files. You can use [examples/configurations/standard.json](examples/configurations/standard.json) as a starting point.
 
+## Quick start
+
+From the repository root, build the [C and C++ examples](examples/cmake) or run the [.NET 10 example](examples/dotnet/direct). Each uses the standard and HVAC configuration files to convert 1 kPa to approximately 101.972 mmH₂O.
+
+```sh
+cmake -S examples/cmake -B build/examples
+cmake --build build/examples --config Release
+```
+
+```sh
+dotnet run --project examples/dotnet/direct/DirectApp.csproj
+```
+
+The .NET build also needs CMake and a native C compiler. See [project integration](#project-integration) to use your own catalog.
+
 ## Conversions
 
 Each unit defines a conversion to and from a reference value in SI units. To convert between units, MetaUnits applies the source unit's forward transformation followed by the target unit's inverse transformation. A new unit therefore needs only one relationship to SI to work with all compatible units.
@@ -62,7 +77,7 @@ A slope expressed as a percentage is the ratio of rise to horizontal distance mu
 - For a slope in per mille, use `scale = 0.001`. A slope of 10 ‰ corresponds to approximately 0.01 radians, or 0.573°.
 - For an angle in degrees, use `Linear` with `scale = 0.017453292519943295` (π/180).
 
-For finite arguments, the arctangent returns values in the interval (−π/2, π/2). Invertibility is guaranteed within this branch of the tangent function. At points equivalent to ±π/2 modulo π, the inverse transformation returns infinity with the appropriate sign.
+The principal branch is (−π/2, π/2). The inverse returns signed infinity when the angle reduced modulo π is exactly ±π/2 in double precision. Nearby angles use the tangent directly. Very steep slopes can lose precision or round to a pole during conversion.
 
 ### Exp10: Logarithmic Scales
 
@@ -100,6 +115,20 @@ The following example is a complete, standalone configuration.
 ```
 
 Files are combined in the order listed at build time. A unit can refer to a quantity in another file, even if that file is listed later. All files are specified explicitly, without a manifest or nested includes.
+
+### Editor validation
+
+In VS Code, associate the [JSON Schema](schema/metaunits.schema.json) with your configuration files in `.vscode/settings.json`. Adjust both paths to your workspace.
+
+```json
+{
+  "json.schemas": [
+    { "fileMatch": ["/config/*.json"], "url": "./external/meta-units/schema/metaunits.schema.json" }
+  ]
+}
+```
+
+Keep `$schema` out of the configuration itself. CMake checks cross-file references, duplicate identifiers and numeric limits during configuration. Strings cannot contain embedded NUL characters.
 
 ### Configuration Rules
 
@@ -204,6 +233,10 @@ Example `App → Physics / Reports → MyUnits`: [examples/dotnet/shared](exampl
 dotnet run --project examples/dotnet/shared/App
 dotnet publish examples/dotnet/shared/App
 ```
+
+**Deploy the managed assembly and native library together.** Before the first native call, the C# bindings check the fingerprint returned by `mu_configuration_id()` against the generated value. A mismatch raises a `TypeInitializationException` with an inner `InvalidOperationException`. Rebuild both components if the catalog or ABI changes. Older native binaries without the new entry point must also be rebuilt.
+
+The fingerprint includes the ordered generated records and an ABI version tag. Use it to detect mixed builds, and keep using string identifiers for persistent data.
 
 `dotnet build` automatically configures, builds, and installs the native `metaunits_native` library and generates `MetaUnits.Enums.g.cs`. Both `build` and `publish` copy the library to their output directories. IDE background builds only generate the enumerations. Intermediate files are stored in the project's `$(IntermediateOutputPath)metaunits/` directory; IDE background builds use `metaunits-design/` next to it, so they can run alongside a regular build.
 
