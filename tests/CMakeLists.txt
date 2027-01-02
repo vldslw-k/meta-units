@@ -130,3 +130,8 @@ if(GTest_FOUND)
 else()
   message(WARNING "MetaUnits: GoogleTest not found, ported GoogleTest scenarios are skipped")
 endif()
+
+find_package(Python3 3.9 QUIET COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND AND NOT CMAKE_CROSSCOMPILING)
+  metaunits_add_script_test(python_bindings check_python.cmake "-DPYTHON=${Python3_EXECUTABLE}")
+endif()

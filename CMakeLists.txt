@@ -23,6 +23,12 @@ if(NOT METAUNITS_CONFIGURATION STREQUAL "")
   install(TARGETS metaunits_native RUNTIME DESTINATION native LIBRARY DESTINATION native)
   install(FILES "${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/metaunits_native/csharp/MetaUnits.Enums.g.cs"
     DESTINATION generated/csharp COMPONENT metaunits_enums)
+
+  # Keep the Python package relocatable and out of the default .NET install.
+  install(FILES bindings/python/__init__.py
+    "${CMAKE_CURRENT_BINARY_DIR}/metaunits_generated/metaunits_native/python/_enums.py"
+    "$<TARGET_FILE:metaunits_native>"
+    DESTINATION metaunits COMPONENT metaunits_python EXCLUDE_FROM_ALL)
 endif()
 
 if(METAUNITS_BUILD_TESTS)

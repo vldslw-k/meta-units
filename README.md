@@ -1,14 +1,14 @@
 # MetaUnits
 
-**MetaUnits is a C11 library for working with physical quantities and units of measurement. Define your project's unit system in JSON, and it becomes part of the C, C++, and C# APIs at build time.**
+**MetaUnits is a C11 library for working with physical quantities and units of measurement. Define your project's unit system in JSON, and it becomes part of the C, C++, C#, and Python APIs at build time.**
 
 MetaUnits is built around **compile-time configuration**.
 
 - **During configuration**, CMake validates the JSON, resolves references between quantities and units, and generates static C tables and consistent enumerations for all supported languages.
-- **During compilation**, the definitions are built into the library. If you remove a unit that code references by its enum name, the compiler identifies where it is still used.
+- **During compilation**, the definitions are built into the library. C, C++, and C# compilers flag references to removed enum members. Python resolves members at runtime.
 - **At runtime**, the C core performs conversions and provides access to metadata and lists of compatible units. The application no longer needs the source JSON files.
 
-The core includes a header-only C++20 wrapper and C# bindings. Both interfaces use the same C implementation of the conversion logic.
+The core includes a header-only C++20 wrapper and bindings for C# and Python. All three interfaces use the same C implementation of the conversion logic.
 
 Building requires **CMake 3.21 or later**. Each library instance receives an explicit list of configuration files. You can use [examples/configurations/standard.json](examples/configurations/standard.json) as a starting point.
 
@@ -132,7 +132,7 @@ Keep `$schema` out of the configuration itself. CMake checks cross-file referenc
 
 ### Configuration Rules
 
-- `enum` is an ASCII identifier. Names must be unique within quantities and within units. Avoid C, C++, and C# keywords; the generator does not check for them.
+- `enum` is an ASCII identifier. Names must be unique within quantities and within units. Avoid keywords of your target languages and names reserved by Python Enum (such as `mro`, `_name_`, and double-underscore names).
 - `dimension` specifies integer exponents for the SI base units `m`, `kg`, `s`, `A`, `K`, `mol`, and `cd`, within the `int8` range. An empty object `{}` denotes a dimensionless quantity.
 - The defaults are `transform = Linear`, `scale = 1`, and `offset = 0`. Transformation names are case-sensitive. The transformation type is not inferred from the unit name or the presence of `offset`.
 - `scale` and `offset` must be finite `double` values. `scale` can be negative, but not zero.
@@ -254,6 +254,45 @@ Unit[] compatible = Units.GetCompatibleUnits(QuantityType.Temperature);
 
 The wrapper uses P/Invoke and does not duplicate the conversion logic. `GetUnit` and `GetQuantity` throw `ArgumentOutOfRangeException` for unknown IDs; `Convert` returns `NaN` for incompatible units, and `GetCompatibleUnits` returns an empty array for an unknown quantity. Strings and arrays are copied into managed memory. C# tests run through CTest and require .NET SDK 10.
 
+### Python
+
+Build a self-contained `metaunits` package for Python 3.9+ from the repository root.
+The wrapper uses the standard library's `ctypes`. Use a C compiler targeting the same
+architecture as your Python interpreter.
+
+```sh
+cmake -S . -B build/python -DCMAKE_BUILD_TYPE=Release "-DMETAUNITS_CONFIGURATION=examples/configurations/standard.json;examples/configurations/hvac.json"
+cmake --build build/python --config Release
+cmake --install build/python --config Release --component metaunits_python --prefix dist
+```
+
+Run Python from `dist`, add `dist` to `PYTHONPATH`, or copy the entire `dist/metaunits`
+directory next to your script.
+
+```python
+import metaunits as mu
+from metaunits import UnitType as U, QuantityType as Q
+
+pressure = mu.convert(U.kPa, U.mmH2O, 1.0)
+print(pressure, mu.get_unit(U.mmH2O).symbol)  # 101.97162129779284 mmH₂O
+
+for unit in mu.get_compatible_units(Q.Pressure):
+    print(unit.identifier, unit.symbol)
+
+saved = mu.get_unit(U.kPa).identifier
+assert mu.find_unit(saved).type is U.kPa
+assert mu.find_quantity("Pressure").type is Q.Pressure
+```
+
+`get_units()` and `get_quantities()` return tuples of immutable records in catalog order.
+Lookup is case-sensitive and returns `None` for unknown identifiers. Use enum members
+for conversions and metadata access. Passing a raw integer or the wrong enum raises
+`TypeError`. Incompatible conversions return `NaN`.
+
+After editing JSON, repeat the build and install steps and restart Python. Import checks
+the generated configuration ID against the bundled native library before accessing
+the catalog. A mismatch raises `ImportError`. No JSON files are needed at runtime.
+
 ## Compatibility and Serialization
 
 - Units are compatible only when they belong to the same quantity. Matching dimensions are not enough: `C` and `delta_C` are incompatible.
@@ -306,7 +345,7 @@ ctest --test-dir build
 }
 ```
 
-For multi-configuration generators, add `--config` when building and `-C` when running `ctest`. .NET tests run when `dotnet` is found. Ported tests from the legacy project require GoogleTest (`find_package(GTest)`, without downloading it); the remaining checks work without it.
+For multi-configuration generators, add `--config` when building and `-C` when running `ctest`. Python integration tests run when Python 3.9+ is available. .NET tests run when `dotnet` is found. Ported tests from the legacy project require GoogleTest (`find_package(GTest)`, without downloading it); the remaining checks work without it.
 
 ## Standalone Build
 
@@ -320,4 +359,4 @@ cmake --install build/native --config Release --prefix dist
 
 Relative paths are resolved from the repository root. The `dist` directory contains the library in `native/` and `generated/csharp/MetaUnits.Enums.g.cs`.
 
-**All consumers that exchange numeric identifiers (C, C++, C#, separate processes, and storage systems) must use the same set of files in the same order.**
+**All consumers that exchange numeric identifiers (C, C++, C#, Python, separate processes, and storage systems) must use the same set of files in the same order.**
