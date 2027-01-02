@@ -330,6 +330,10 @@ function(metaunits_write_sources output_dir)
   _metaunits_write_c("${output_dir}" "${templates}")
   _metaunits_write_cpp("${output_dir}" "${templates}")
   _metaunits_write_csharp("${output_dir}" "${templates}")
+
+  list(JOIN quantity_names " " MU_PY_QUANTITIES)
+  list(JOIN ordered_units " " MU_PY_UNITS)
+  configure_file("${templates}/_enums.py.in" "${output_dir}/python/_enums.py" @ONLY)
 endfunction()
 
 # metaunits_add_library(<name> [STATIC|SHARED] CONFIGURATION <file>...)
