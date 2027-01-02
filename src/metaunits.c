@@ -1,3 +1,4 @@
+#include <float.h>
 #include <math.h>
 #include <metaunits/metaunits.h>
 #include <string.h>
@@ -83,8 +84,8 @@ int32_t mu_is_compatible(mu_unit_type from, mu_unit_type to) {
 static double mu_tan_from_radians(double angle) {
   const double pi = 3.14159265358979323846;
   const double normalized = remainder(angle, pi);
-  // Only the pole itself is infinite. Its adjacent doubles are valid finite slopes.
-  if (fabs(normalized) == pi / 2.0) {
+  // Allow one rounding step at pi/2 without swallowing steep finite slopes.
+  if (fabs(fabs(normalized) - pi / 2.0) <= DBL_EPSILON) {
     return copysign((double)INFINITY, normalized);
   }
   return tan(angle);

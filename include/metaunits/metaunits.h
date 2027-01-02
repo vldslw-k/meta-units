@@ -26,9 +26,17 @@ extern "C" {
 typedef uint32_t mu_unit_type;
 typedef uint32_t mu_quantity_type;
 
-typedef enum mu_transform { MU_TRANSFORM_LINEAR = 0, MU_TRANSFORM_AFFINE = 1, MU_TRANSFORM_ATAN = 2, MU_TRANSFORM_EXP10 = 3 } mu_transform;
-
-MU_STATIC_ASSERT(sizeof(mu_transform) == sizeof(int32_t));
+#ifdef __cplusplus
+enum mu_transform : uint32_t {
+#else
+typedef uint32_t mu_transform;
+enum mu_transform_constants {
+#endif
+  MU_TRANSFORM_LINEAR = 0,
+  MU_TRANSFORM_AFFINE = 1,
+  MU_TRANSFORM_ATAN = 2,
+  MU_TRANSFORM_EXP10 = 3
+};
 
 /* SI base exponents. */
 typedef struct mu_dimension_named {

@@ -77,7 +77,7 @@ A slope expressed as a percentage is the ratio of rise to horizontal distance mu
 - For a slope in per mille, use `scale = 0.001`. A slope of 10 ‰ corresponds to approximately 0.01 radians, or 0.573°.
 - For an angle in degrees, use `Linear` with `scale = 0.017453292519943295` (π/180).
 
-The principal branch is (−π/2, π/2). The inverse returns signed infinity when the angle reduced modulo π is exactly ±π/2 in double precision. Nearby angles use the tangent directly. Very steep slopes can lose precision or round to a pole during conversion.
+The principal branch is (−π/2, π/2). The inverse returns signed infinity when the angle reduced modulo π is within one double-precision step (`DBL_EPSILON` radians) of ±π/2. The sign follows the reduced angle. Outside this tolerance the inverse uses the tangent directly. Very steep slopes can lose precision or round to a pole during conversion.
 
 ### Exp10: Logarithmic Scales
 
