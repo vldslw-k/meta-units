@@ -1,3 +1,4 @@
+#include <float.h>
 #include <math.h>
 #include <metaunits/metaunits.h>
 #include <string.h>
@@ -5,6 +6,8 @@
 #include "metaunits_data.inc"
 
 #define MU_COUNT(array) (sizeof(array) / sizeof((array)[0]))
+
+const char* mu_configuration_id(void) { return mu_catalog_id; }
 
 const mu_unit* mu_get_unit(mu_unit_type type) { return type < MU_COUNT(mu_units_table) ? &mu_units_table[type] : NULL; }
 
@@ -81,7 +84,8 @@ int32_t mu_is_compatible(mu_unit_type from, mu_unit_type to) {
 static double mu_tan_from_radians(double angle) {
   const double pi = 3.14159265358979323846;
   const double normalized = remainder(angle, pi);
-  if (fabs(fabs(normalized) - pi / 2.0) <= 1e-12) {
+  // Allow one rounding step at pi/2 without swallowing steep finite slopes.
+  if (fabs(fabs(normalized) - pi / 2.0) <= DBL_EPSILON) {
     return copysign((double)INFINITY, normalized);
   }
   return tan(angle);

@@ -1,6 +1,6 @@
 namespace MetaUnits
 {
-    public enum Transform
+    public enum Transform : uint
     {
         Linear = 0,
         Affine = 1,

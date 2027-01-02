@@ -26,6 +26,18 @@ int main(void) {
   CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, pi / 2) == INFINITY);
   CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, -pi / 2) == -INFINITY);
   CHECK(isinf(mu_convert(MU_UNIT_base, MU_UNIT_slope, 3 * pi / 2)));
+  const double below = nextafter(pi / 2, 0.0);
+  const double above = nextafter(pi / 2, pi);
+  CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, below) == INFINITY);
+  CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, above) == -INFINITY);
+  CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, -below) == -INFINITY);
+  CHECK(mu_convert(MU_UNIT_base, MU_UNIT_slope, -above) == INFINITY);
+  const double left = mu_convert(MU_UNIT_base, MU_UNIT_slope, nextafter(below, 0.0));
+  const double right = mu_convert(MU_UNIT_base, MU_UNIT_slope, nextafter(above, pi));
+  CHECK(isfinite(left) && left > 0);
+  CHECK(isfinite(right) && right < 0);
+  const double steep = mu_convert(MU_UNIT_slope, MU_UNIT_base, 1e12);
+  CHECK(isfinite(mu_convert(MU_UNIT_base, MU_UNIT_slope, steep)));
   CHECK_NEAR(mu_convert(MU_UNIT_slope, MU_UNIT_base, INFINITY), pi / 2);
   CHECK_NEAR(mu_convert(MU_UNIT_slope, MU_UNIT_base, -INFINITY), -pi / 2);
   CHECK_NEAR(mu_convert(MU_UNIT_dBm, MU_UNIT_base, 0), 0.001);

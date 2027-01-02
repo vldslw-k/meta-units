@@ -13,7 +13,7 @@ function(write_project file import items)
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>${items}</ItemGroup>
   <Import Project=\"${import}\" />
@@ -81,6 +81,20 @@ elseif(CASE STREQUAL "rebuild")
 using System.Globalization;
 using MetaUnits;
 
+if (args.Length > 0 && args[0] == "expect-mismatch")
+{
+    try
+    {
+        Units.Convert(UnitType.kPa, UnitType.Pa, 1);
+    }
+    catch (TypeInitializationException e) when (
+        e.InnerException is InvalidOperationException cause && cause.Message.Contains("MetaUnits catalog or ABI mismatch"))
+    {
+        return;
+    }
+    throw new Exception("Mismatched native catalog was accepted");
+}
+
 foreach (Unit unit in Units.GetUnits())
 {
   UnitType first = Units.GetCompatibleUnits(unit.Quantity)[0].Type;
@@ -111,6 +125,10 @@ for (int index = 0; index < saved.Length; ++index)
   require("${output}" "saved0 3[\r\n]")
   require("${output}" "saved1 none")
 
+  # Keep the old native binary for a mismatched deployment after the next rebuild.
+  file(GLOB native "${app}/bin/Debug/net10.0/*metaunits_native*")
+  file(COPY "${native}" DESTINATION "${WORK_DIR}/old")
+
   string(JSON count LENGTH "${json}" units)
   string(JSON json SET "${json}" units ${count}
     "{\"enum\": \"MPa\", \"quantity\": \"Pressure\", \"symbol\": \"M-Pa\", \"scale\": 1000000}")
@@ -121,6 +139,13 @@ for (int index = 0; index < saved.Length; ++index)
   require("${output}" "4 C [^\n]+ True 1[\r\n]")
   require("${output}" "saved0 4[\r\n]")
   require("${output}" "saved1 3[\r\n]")
+
+  # Run an isolated copy so the next incremental build retains its normal timestamps.
+  set(mixed "${WORK_DIR}/mixed")
+  file(COPY "${app}/bin/Debug/net10.0/" DESTINATION "${mixed}")
+  get_filename_component(binary "${native}" NAME)
+  file(COPY_FILE "${WORK_DIR}/old/${binary}" "${mixed}/${binary}")
+  run(output "${DOTNET}" "${mixed}/App.dll" expect-mismatch)
 
   write_project("${app}/App.csproj" "${import}" "${base_item}")
   run(log ${build} "${app}/App.csproj")

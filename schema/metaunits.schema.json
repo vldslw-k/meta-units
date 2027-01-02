@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MetaUnits configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "properties": {
+    "quantities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["enum", "dimension"],
+        "properties": {
+          "enum": { "$ref": "#/definitions/identifier" },
+          "dimension": {
+            "description": "Integer powers of SI base units. Use {} for dimensionless quantities.",
+            "type": "object",
+            "propertyNames": { "enum": ["m", "kg", "s", "A", "K", "mol", "cd"] },
+            "additionalProperties": { "type": "integer", "minimum": -128, "maximum": 127 }
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["enum", "quantity", "symbol"],
+        "properties": {
+          "enum": { "$ref": "#/definitions/identifier" },
+          "quantity": { "$ref": "#/definitions/identifier" },
+          "symbol": { "type": "string", "pattern": "^[^\\u0000]*$" },
+          "transform": { "enum": ["Linear", "Affine", "Atan", "Exp10"], "default": "Linear" },
+          "scale": { "type": "number", "not": { "const": 0 }, "default": 1 },
+          "offset": { "type": "number" }
+        },
+        "if": { "required": ["offset"] },
+        "then": {
+          "required": ["transform"],
+          "properties": { "transform": { "enum": ["Affine", "Exp10"] } }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "identifier": {
+      "description": "Case-sensitive ASCII enum name and persistent identifier.",
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    }
+  }
+}
